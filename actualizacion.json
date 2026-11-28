@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "build": 14002,
+  "version": "1.4.1-r1",
+  "bytes": 13458388,
+  "sha256": "a11fffcc11e60b0ebc301b6737d960ce0357ec96cdb89ed37730349c17557a99",
+  "minShell": 1,
+  "notes": "Actualización de prueba del motor 1.4.1. Conserva las mejoras de plantilla y partidos; sin cambios de jugabilidad adicionales."
+}
