@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14009,
-  "version": "1.4.3-r6",
-  "bytes": 13485495,
-  "sha256": "441a338af00cc3b7848dd750d0f0f0462f540c4cf13ea890a8c930587d3f365c",
+  "build": 14010,
+  "version": "1.4.3-r7",
+  "bytes": 13492644,
+  "sha256": "f819e56f22b121aff0a272e22ebba07685d51432acb0563cd69a39dcbeb2b28d",
   "minShell": 1,
-  "notes": "Circulación 2D mejorada cerca de ambas porterías; declaraciones del entrenador rival según localía y resultado, dentro de la conferencia."
+  "notes": "Perfiles de jugadores con atributos, contratos, historial de fichajes y salarios registrados, estadísticas y valores propios del juego. Música completa por defecto, fundidos más largos y sin interrupciones por navegación."
 }

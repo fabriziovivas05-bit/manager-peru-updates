@@ -1154,7 +1154,7 @@
 <style>.pc-panel{margin:16px 0}.pc-item{border-top:1px solid #385748;padding:14px 0;overflow-wrap:anywhere}.pc-item h3{font-size:17px;margin:8px 0}.pc-quote{border-left:3px solid #8cae77;padding:10px 12px;margin:10px 0;background:rgba(128,172,110,.08)}.pc-quote p{margin:6px 0}.pc-question{padding-top:12px}.pc-answer{display:block;width:100%;text-align:left;white-space:normal;min-height:48px;line-height:1.45;margin:8px 0}.press-home [data-pc-open]{margin-top:8px}</style><style>.personality-panel{margin-top:17px}.personality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}.personality-player{border:1px solid #385748;border-radius:10px;background:#132b20;min-width:0}.personality-player summary{display:flex;justify-content:space-between;align-items:center;gap:9px;cursor:pointer;padding:12px;min-height:52px;list-style:none}.personality-player summary:after{content:'+';color:#a7cdb0}.personality-player[open] summary:after{content:'−'}.personality-player summary small{display:block;color:#a7bcb0;font-size:11px}.personality-label{font-size:11px;text-align:right;color:#a5dfad}.personality-traits{padding:0 12px 12px;display:grid;gap:9px}.personality-line{display:flex;justify-content:space-between;font-size:12px;gap:8px}.personality-track{height:5px;background:#294436;border-radius:8px;overflow:hidden;margin-top:4px}.personality-track span{display:block;height:100%;background:#83c991;border-radius:8px}</style>
 <style>
 .squad-sort{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.squad-sort label{flex:1;min-width:130px;font-size:12px;color:#c3d6c8}.squad-sort select{width:100%;margin-top:4px}.pitch-wrap{position:relative}.pitch-clock-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(4,20,12,.88);color:#fff;border:1px solid #a4ce9b;border-radius:7px;padding:5px 10px;font-weight:800;font-size:clamp(11px,2.8vw,16px);z-index:4;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}.sub-setup select{font-size:13px;max-width:100%}
-</style><meta name="mp-engine-build" content="14009">
+</style><meta name="mp-engine-build" content="14010">
 </head>
 <body>
   <div class="layout">
@@ -2112,7 +2112,9 @@ function renew(c,id){
  if(p.contractYears>=5)return {ok:false,message:'Ya tiene el máximo de cinco temporadas de contrato.'};
  const fee=Math.max(12000,Math.round(p.value*.10/1000)*1000);
  if(c.finance.balance<fee)return {ok:false,message:'Presupuesto insuficiente para la prima de renovación.'};
+ const oldSalary=p.salary;
  c.finance.balance-=fee;c.finance.spent+=fee;p.contractYears=Math.min(5,p.contractYears+2);p.salary=Math.round(p.salary*1.08/100)*100;
+ p.careerMoves=[...(Array.isArray(p.careerMoves)?p.careerMoves:[]),{year:c.world.year,round:c.round,from:c.clubId,to:c.clubId,oldSalary,newSalary:p.salary,bonus:fee,years:p.contractYears,kind:'renovacion'}].slice(-80);
  log(c,'renovación','Renovaste a '+p.name+' por '+p.contractYears+' temporadas',-fee);
  return {ok:true,message:'Contrato renovado: '+p.name+' ('+p.contractYears+' temporadas).'};
 }
@@ -2121,7 +2123,7 @@ function promote(c,id){
  if(c.squad.players.length>=26)return {ok:false,message:'Plantilla completa: máximo 26.'};
  const p=c.academy[i];if(c.finance.balance<p.value)return {ok:false,message:'No hay presupuesto para incorporarlo.'};
  c.finance.balance-=p.value;c.finance.spent+=p.value;
- c.squad.players.push(enriched({...p,shirt:nextShirt(c),contractYears:3,source:'cantera'}));c.academy.splice(i,1);
+ c.squad.players.push(enriched({...p,shirt:nextShirt(c),contractYears:3,source:'cantera',careerMoves:[{year:c.world.year,round:c.round,fromName:'Academia del club',to:c.clubId,oldSalary:p.salary,newSalary:p.salary,kind:'cantera'}]}));c.academy.splice(i,1);
  log(c,'cantera','Subió al primer equipo '+p.name,-p.value);
  return {ok:true,message:'Juvenil promovido: '+p.name+' · Potencial '+p.potential};
 }
@@ -2584,7 +2586,7 @@ root.ManagerWorld={init,roster,available,optimal,aiConfig,simulateOthers,afterRo
      c.finance.balance-=bonus;c.finance.spent+=bonus;
      c.finance.history.unshift({round:c.round,type:'precontrato',label:'Prima de precontrato: '+p.name,amount:-bonus});c.finance.history=c.finance.history.slice(0,35);
      d.precontracts.push({playerId:p.id,name:p.name,clubId:x.clubId,buyer:c.clubId,year:c.world?.year||2026,
-       salary:x.agreedSalary,bonus,years:x.agreedYears,role:x.role,status:'firmado'});
+       salary:x.agreedSalary,oldSalary:p.salary,bonus,years:x.agreedYears,role:x.role,status:'firmado'});
      const message='Precontrato firmado con '+p.name+'. Permanecerá en '+x.clubName+' hasta acabar la temporada '+(c.world?.year||2026)+'. Se incorporará al comenzar la próxima; prima pagada: '+M.money(bonus)+'.';
      noteHistory(c,x,'Precontrato',message);delete d.parked[x.playerId];d.active=null;return {ok:true,message};
    }
@@ -2597,7 +2599,8 @@ root.ManagerWorld={init,roster,available,optimal,aiConfig,simulateOthers,afterRo
    }else c.market.splice(index,1);
    const occupied=new Set(c.squad.players.map(q=>q.shirt));let shirt=1;while(occupied.has(shirt)&&shirt<99)shirt++;
    c.squad.players.push({...p,shirt,clubId:c.clubId,salary:x.agreedSalary,contractYears:x.agreedYears,transferListed:false,
-       source:x.route==='mutuo_acuerdo'?'mutuo_acuerdo':x.kind==='free'?'agente_libre_fichado':'traspaso'});
+       source:x.route==='mutuo_acuerdo'?'mutuo_acuerdo':x.kind==='free'?'agente_libre_fichado':'traspaso',
+       careerMoves:[...(Array.isArray(p.careerMoves)?p.careerMoves:[]),{year:c.world.year,round:c.round,from:x.clubId||null,fromName:x.clubName||'Agente libre',to:c.clubId,oldSalary:x.clubId?p.salary:null,newSalary:x.agreedSalary,fee,bonus,years:x.agreedYears,kind:x.route}].slice(-80)});
    c.finance.balance-=total;c.finance.transferSpend+=fee;c.finance.spent+=bonus;
    c.finance.history.unshift({round:c.round,type:'prima contractual',label:'Prima de '+p.name,amount:-bonus});
    if(fee)c.finance.history.unshift({round:c.round,type:'traspaso',label:'Traspaso de '+p.name+' desde '+x.clubName,amount:-fee});
@@ -2615,7 +2618,7 @@ root.ManagerWorld={init,roster,available,optimal,aiConfig,simulateOthers,afterRo
      if(c.squad.players.length>=26){x.status='pendiente de cupo';continue;}
      const p=seller.players.splice(idx,1)[0];seller.lineup=S.recommend(seller,seller.formation||'433');
      let num=1;const used=new Set(c.squad.players.map(a=>a.shirt));while(used.has(num)&&num<99)num++;
-     c.squad.players.push({...p,shirt:num,clubId:c.clubId,salary:x.salary,contractYears:x.years,source:'precontrato',transferListed:false});
+     c.squad.players.push({...p,shirt:num,clubId:c.clubId,salary:x.salary,contractYears:x.years,source:'precontrato',transferListed:false,careerMoves:[...(Array.isArray(p.careerMoves)?p.careerMoves:[]),{year:c.world.year,round:0,from:x.clubId,to:c.clubId,oldSalary:Number.isFinite(p.salary)?p.salary:x.oldSalary,newSalary:x.salary,fee:0,bonus:x.bonus,years:x.years,kind:'precontrato'}].slice(-80)});
      x.status='incorporado';arrived.push(p.name);
      d.history.unshift({year:c.world.year,round:0,player:p.name,outcome:'Incorporado',message:p.name+' llega sin traspaso tras terminar su anterior contrato.'});
    }
@@ -3594,6 +3597,38 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     const metric=(title,n)=>`<div><div class="personality-line"><b>${title}</b><span>${n}/100 · ${label(n)}</span></div><div class="personality-track"><span style="width:${n}%"></span></div></div>`;
     return `<article class="card discipline-panel" style="margin:16px 0"><div class="card-header"><h3>🤝 Ambiente del vestuario</h3><span class="chip">1.4.0</span></div><div class="personality-traits">${metric('Moral colectiva',a.morale)}${metric('Cohesión',a.cohesion)}</div><p class="smalltext muted">Capitán previsto en cancha: <b>${esc(a.captain?.name||'Sin referente disponible')}</b> · Ajuste temporal de ataque, defensa y pase: ${delta>=0?'+':''}${delta.toFixed(1)} puntos (máximo ±5).</p>${compact?'<button class="btn secondary small" data-tab="club">Gestionar vestuario →</button>':`<div class="two-panels"><div>${select('captain','Capitán titular')}</div><div>${select('vice','Subcapitán')}</div></div><p class="smalltext muted">Si no juegan los capitanes, un referente del once toma su lugar. Los resultados, relaciones, conflictos y falta de minutos afectan el ambiente. No se modifican atributos permanentes.</p><h4>Charla de equipo</h4>${career.round>=34?' <p class="smalltext muted">Disponible durante la fase regular.</p>':z.talk?.round===career.round?`<p class="smalltext muted">Ya conversaste con el equipo en esta fecha (${z.talk.delta>=0?'+':''}${z.talk.delta}).</p>`:`<div class="discipline-actions">${[['motivate','Motivar al equipo'],['calm','Reducir la presión'],['demand','Exigir concentración']].map(([k,v])=>`<button class="btn secondary small" data-morale-talk="${k}">${v}</button>`).join('')}</div>`}<details style="margin-top:12px"><summary>Ver moral individual (${a.rows.length})</summary><div class="personality-grid">${a.rows.slice().sort((a,b)=>a.value-b.value).map(({p,value})=>`<div class="personality-player" style="padding:10px"><b>${esc(p.name)} ${p.id===z.captain?'· C':p.id===z.vice?'· VC':''}</b><div class="personality-traits">${metric('Moral',value)}</div></div>`).join('')}</div></details>`}</article>`;
   }
+  function profileName(p){return `<button type="button" class="name-button" style="color:#d6f5c1;font:inherit;font-weight:700;text-align:left;text-decoration:underline;background:none;border:0;padding:4px 0;white-space:normal" data-profile-player="${esc(p.id)}">${esc(p.name)}</button>`;}
+  function profileLookup(id){
+    const own=career.squad.players.find(p=>p.id===id);if(own)return {p:own,clubId:career.clubId,kind:'own'};
+    const youth=career.academy.find(p=>p.id===id);if(youth)return {p:youth,clubId:career.clubId,kind:'academy'};
+    const item=M.lookup(career,id);return item?{...item}:null;
+  }
+  function openPlayerProfile(id,tab='overview'){
+    if(!career||matchRun)return;
+    const item=profileLookup(id);if(!item){showToast('No se encontró el perfil de este futbolista.');return;}
+    const p=item.p, clubId=item.clubId,own=item.kind==='own',academy=item.kind==='academy';
+    const club=clubId?team(clubId)?.name||'Club':'Agente libre';
+    const money=n=>Number.isFinite(n)?M.money(n):'Sin registro';
+    const moves=Array.isArray(p.careerMoves)?p.careerMoves:[];
+    const last=moves[moves.length-1];
+    const historical=N.state(career).history.filter(h=>(h.playerId===p.id||(!h.playerId&&h.player===p.name&&own))&&['Fichado','Precontrato','Incorporado'].includes(h.outcome));
+    const perf=playerTotals().find(x=>x.id===p.id);
+    const currentSalary=item.kind==='free'?'Sin contrato':money(p.salary)+'/jornada';
+    const tabs=[['overview','Atributos'],['contract','Contrato'],['history','Trayectoria'],['stats','Estadísticas']];
+    const row=(label,value)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #355347"><span class="muted smalltext">${esc(label)}</span><b style="text-align:right">${esc(value)}</b></div>`;
+    const clubName=x=>x.fromName||(x.from?team(x.from)?.name:'Agente libre')||'Sin registro';
+    let body='';
+    if(tab==='overview'){
+      body=`<div class="grid2">${[['Ataque','attack'],['Defensa','defence'],['Pase','pass'],['Velocidad','speed'],['Resistencia','stamina'],['Condición física','fitness']].map(([label,k])=>`<div style="padding:7px 0"><div class="barline"><b>${label}</b><span>${Number.isFinite(p[k])?p[k]+'/100':'—'}</span></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,Number(p[k])||0))}%"></span></div></div>`).join('')}</div>${row('Posición natural',roleLabel(p.pos))}${row('Media',p.overall+'/100')}${row('Potencial',p.potential+'/100')}${row('Valor estimado de mercado',money(p.value))}<p class="smalltext muted">Valoración propia de Mánager Perú. No es una cotización oficial de Transfermarkt.</p>`;
+    }else if(tab==='contract'){
+      body=row('Club actual',club)+row('Salario vigente',currentSalary)+row('Salario anterior',Number.isFinite(last?.oldSalary)?money(last.oldSalary)+'/jornada':'Sin registro')+row('Contrato restante',item.kind==='free'?'Sin contrato':N.months(career,p)+' meses aprox.')+row('Valor de mercado',money(p.value))+row('Traspaso último registrado',money(last?.fee))+row('Prima última registrada',money(last?.bonus))+(item.kind==='contract'||item.kind==='free'?row(item.kind==='free'?'Prima estimada':'Precio solicitado',money(item.fee)):'')+'<p class="smalltext muted">La valoración de mercado y el precio de fichaje son cifras distintas. Los salarios se calculan por jornada en esta economía simulada.</p>';
+    }else if(tab==='history'){
+      body=`<div class="card">${row('Club actual',club)}${row('Temporada',career.world.year)}</div>${moves.slice().reverse().map(x=>`<div class="card" style="margin-top:8px"><b>${esc(x.year)} · Fecha ${esc(x.round)}</b>${row('Procedencia',clubName(x))}${row('Destino',team(x.to)?.name||'Club')}${row('Operación',x.kind||'Fichaje')}${row('Salario anterior',money(x.oldSalary))}${row('Nuevo salario',money(x.newSalary))}${row('Traspaso',money(x.fee))}</div>`).join('')}${!moves.length?historical.map(h=>`<p class="smalltext">${esc(h.year)} · ${esc(h.message)}</p>`).join('')||'<p class="muted">No hay trayectoria anterior registrada.</p>':''}<p class="smalltext muted">No se inventan temporadas, clubes o sueldos anteriores que no estén registrados en tu partida.</p>`;
+    }else{
+      body=perf?row('Partidos registrados',perf.apps)+row('Minutos',perf.minutes)+row('Goles',perf.goals)+row('Asistencias',perf.assists)+row('Nota media',perf.average.toFixed(1))+row('Remates',perf.shots)+row('Pases',perf.passes)+row('Robos',perf.tackles):'<p class="muted">No hay estadísticas individuales registradas para este jugador en tus partidos.</p>';
+    }
+    modal.innerHTML=`<div class="modal-backdrop"><section class="dialog" style="max-height:90vh;overflow:auto" role="dialog" aria-modal="true" aria-label="Perfil de jugador"><div class="dialog-top"><div><div class="overline">FICHA DE FUTBOLISTA · SIMULACIÓN</div><h2>${esc(p.name)}</h2></div><button class="xbtn" data-action="close" aria-label="Cerrar">×</button></div><div class="club-profile">${clubId?shield(clubId):''}<div><strong>${esc(club)}</strong><div class="muted smalltext">${esc(nationality(p))} · ${esc(p.age)} años · ${esc(p.pos)}</div></div></div><div class="grid2" style="margin:14px 0"><div class="card"><small>Valor de mercado</small><b style="display:block">${money(p.value)}</b></div><div class="card"><small>Salario vigente</small><b style="display:block">${esc(currentSalary)}</b></div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${tabs.map(([key,label])=>`<button class="seg ${tab===key?'selected':''}" data-profile-player="${esc(p.id)}" data-profile-tab="${key}">${label}</button>`).join('')}</div>${body}<div class="action-row" style="margin-top:12px">${!own&&!academy&&item.available?`<button class="btn small" data-action="buy-player" data-player="${esc(p.id)}">Negociar fichaje</button>`:''}<button class="btn secondary small" data-action="close">Cerrar perfil</button></div></section></div>`;
+  }
   function renderClub(){
     const t=team(career.clubId),s=career.squad,formation=S.FORMATIONS[s.formation],starter=S.starterProfiles(s),bench=S.benchProfiles(s);
     const cells=starter.map((p,i)=>{
@@ -3601,7 +3636,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       const opts=s.players.map(q=>`<option value="${q.id}" ${q.id===p.id?'selected':''}>#${q.shirt} ${q.name} · ${q.pos} · ${q.overall}</option>`).join('');
       return `<div class="roster-slot"><div><b>${i+1}. ${role} · ${roleLabel(role)}</b><small>Valoración efectiva: <strong class="${fit<=-12?'badfit':'goodfit'}">${rating}</strong> ${fit<=-12?'· Fuera de posición':''}</small></div><select data-lineup-slot="${i}" aria-label="Seleccionar futbolista para ${role}">${opts}</select></div>`;
     }).join('');
-    const squadRows=sortedSquad(s.players,squadSort,squadDir).map(p=>`<tr><td><span class="roster-shirt">${p.shirt}</span></td><td><b>${p.name}</b><small>${s.lineup.includes(p.id)?'Titular':'Suplente'}</small></td><td>${p.pos}</td><td>${p.age}</td><td>${esc(nationality(p))}</td><td><b>${p.overall}</b></td><td><span class="fitness-tag ${p.fitness<68?'lowfit':''}">${p.fitness}%</span></td></tr>`).join('');
+    const squadRows=sortedSquad(s.players,squadSort,squadDir).map(p=>`<tr><td><span class="roster-shirt">${p.shirt}</span></td><td>${profileName(p)}<small>${s.lineup.includes(p.id)?'Titular':'Suplente'}</small></td><td>${p.pos}</td><td>${p.age}</td><td>${esc(nationality(p))}</td><td><b>${p.overall}</b></td><td><span class="fitness-tag ${p.fitness<68?'lowfit':''}">${p.fitness}%</span></td></tr>`).join('');
     return `<div class="overline">DIRECCIÓN TÉCNICA · PLANTILLA 0.6</div><h1 class="heading">Mi club</h1><p class="subheading">Elige tu formación y tu once inicial. Cada jugador tiene atributos y condición física que afectan el encuentro.</p>
     <div class="two-panels"><article class="card"><div class="club-profile">${shield(t.id)}<div><div class="overline">${t.city.toUpperCase()}</div><h2 style="margin:7px 0 4px;font-size:24px">${t.name}</h2><span class="muted smalltext">${s.players.length} jugadores ficticios · 11 titulares · ${bench.length} suplentes</span></div></div><div class="bars"><div><div class="barline"><b>Ataque · demo</b><span>${t.att}/100</span></div><div class="bar"><span style="width:${t.att}%"></span></div></div><div><div class="barline"><b>Defensa · demo</b><span>${t.def}/100</span></div><div class="bar"><span style="width:${t.def}%"></span></div></div></div><div class="note" style="margin-top:18px">Los nombres de los clubes son reales, pero los jugadores, sus edades y atributos son inventados para este prototipo. La formación afecta la posición en la cancha; el rendimiento depende también de la valoración y energía.</div></article>
     <article class="card"><div class="card-header"><h3>Instrucciones tácticas</h3><span class="chip">${career.tactic}</span></div><div class="tactic-options">${[['equilibrado','Equilibrado','Bloque organizado'],['ofensivo','Ofensivo','Presión y ataques'],['defensivo','Defensivo','Repliegue y prudencia']].map(([key,name,desc])=>`<button data-tactic="${key}" class="tactic ${career.tactic===key?'active':''}"><b>${name}</b><small>${desc}</small></button>`).join('')}</div><div style="margin:21px 0 12px"><label class="form-label" for="formation-pick">Formación táctica</label><select id="formation-pick" class="formation-pick">${Object.entries(S.FORMATIONS).map(([k,v])=>`<option value="${k}" ${k===s.formation?'selected':''}>${v.name}</option>`).join('')}</select></div><div class="action-row"><button class="btn secondary small" data-action="auto-eleven">✦ Once recomendado</button>${buttonMatch()}</div></article></div>
@@ -3628,9 +3663,9 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       const active=N.state(c).active;
       const inProgress=!!(active?.playerId===p.id&&['club','player','accepted'].includes(active.stage)||N.state(c).parked[p.id]);
       const disabled=!inProgress&&(!item.available||s.players.length+N.state(c).precontracts.filter(x=>x.status==='firmado').length>=26||N.state(c).precontracts.some(x=>x.playerId===p.id&&x.status==='firmado')||((N.state(c).cooldowns[p.id]||0)>c.round));
-      return `<div class="market-card"><div><span class="transfer-tag ${tagClass}">${state}</span><strong class="market-name">${esc(p.name)}</strong><span class="transfer-club">${club}</span><span class="market-meta">${p.age} años · ${p.pos} · Media ${p.overall} · Potencial ${p.potential} · ${contract}</span>${item.kind==='contract'&&item.listed?'<span class="market-meta">El club está dispuesto a negociar su salida.</span>':''}</div><div class="market-controls"><div><span class="market-money">${fee(item.fee)}</span><span class="market-meta">${costLabel} · Salario previsto ${fee(p.salary)}/jornada</span></div><button class="btn small" data-action="buy-player" data-player="${p.id}" ${disabled?'disabled':''}>${inProgress?'Continuar negociación':item.kind==='free'?'Negociar contrato':'Abrir expediente'}</button></div>${!item.available?'<small class="muted">El club necesita conservar suficientes futbolistas en su plantilla.</small>':''}</div>`;
+      return `<div class="market-card"><div><span class="transfer-tag ${tagClass}">${state}</span><span class="market-name">${profileName(p)}</span><span class="transfer-club">${club}</span><span class="market-meta">${p.age} años · ${p.pos} · Media ${p.overall} · Potencial ${p.potential} · ${contract}</span>${item.kind==='contract'&&item.listed?'<span class="market-meta">El club está dispuesto a negociar su salida.</span>':''}</div><div class="market-controls"><div><span class="market-money">${fee(item.fee)}</span><span class="market-meta">${costLabel} · Salario previsto ${fee(p.salary)}/jornada</span></div><button class="btn small" data-action="buy-player" data-player="${p.id}" ${disabled?'disabled':''}>${inProgress?'Continuar negociación':item.kind==='free'?'Negociar contrato':'Abrir expediente'}</button></div>${!item.available?'<small class="muted">El club necesita conservar suficientes futbolistas en su plantilla.</small>':''}</div>`;
     };
-    const academyRow=p=>`<div class="market-card"><div><strong class="market-name">${esc(p.name)}</strong><span class="market-meta">${p.age} años · ${p.pos} · Media ${p.overall} · Potencial ${p.potential}</span></div><div class="market-controls"><div><span class="market-money">${fee(p.value)}</span><span class="market-meta">Coste de formación · Salario ${fee(p.salary)}/jornada</span></div><button class="btn small" data-action="promote-youth" data-player="${p.id}" ${f.balance<p.value||s.players.length>=26?'disabled':''}>Promover</button></div></div>`;
+    const academyRow=p=>`<div class="market-card"><div><span class="market-name">${profileName(p)}</span><span class="market-meta">${p.age} años · ${p.pos} · Media ${p.overall} · Potencial ${p.potential}</span></div><div class="market-controls"><div><span class="market-money">${fee(p.value)}</span><span class="market-meta">Coste de formación · Salario ${fee(p.salary)}/jornada</span></div><button class="btn small" data-action="promote-youth" data-player="${p.id}" ${f.balance<p.value||s.players.length>=26?'disabled':''}>Promover</button></div></div>`;
     const movements=f.history.slice(0,12).map(it=>`<div class="finance-record"><div>${esc(it.label)}<span>Fecha ${it.round}</span></div><strong class="${it.amount>=0?'finance-positive':'finance-negative'}">${it.amount>=0?'+':''}${fee(it.amount)}</strong></div>`).join('')||'<div class="empty">Todavía no hay movimientos económicos.</div>';
     const sorted=s.players.slice().sort((a,b)=>b.value-a.value);
     const positions=['todos',...new Set(catalog.map(x=>x.p.pos))].sort((a,b)=>a==='todos'?-1:b==='todos'?1:a.localeCompare(b));
@@ -3651,7 +3686,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       <div class="market-list">${shown.length?shown.map(row).join(''):'<div class="empty">No se encontraron futbolistas con esos filtros. Prueba otra situación, posición o presupuesto.</div>'}</div></article>
       <article class="card" style="margin-top:18px"><div class="card-header"><h3>🌱 Academia y jóvenes talentos</h3><span class="chip">Cantera propia</span></div><p class="muted smalltext">Los juveniles pertenecen a tu academia y puedes promoverlos. No son agentes libres ni jugadores de otros clubes.</p><div class="market-list">${c.academy.length?c.academy.map(academyRow).join(''):'<p class="muted">La academia no tiene juveniles por promover en esta temporada.</p>'}</div></article>
     </div><div>
-      <article class="card"><div class="card-header"><h3>♜ Mi plantilla y contratos</h3><span class="chip">Salidas bajo tu control</span></div><div class="market-list">${sorted.map(p=>`<div class="market-card"><div><strong class="market-name">${esc(p.name)} <small class="muted">#${p.shirt}</small></strong><span class="market-meta">${p.age} años · ${p.pos} · Media ${p.overall} · Potencial ${p.potential} · Contrato ${p.contractYears} temporada(s)</span></div><div class="market-controls"><div><span class="market-money">${fee(p.value)}</span><span class="market-meta">Salario ${fee(p.salary)}/jornada</span></div><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn small secondary" data-action="sell-player" data-player="${p.id}" ${s.players.length<=16||p.pos==='POR'&&s.players.filter(x=>x.pos==='POR').length<=1?'disabled':''}>Vender</button><button class="btn small ghost" data-action="renew-player" data-player="${p.id}" ${p.contractYears>=5?'disabled':''}>Renovar</button></div></div></div>`).join('')}</div></article>
+      <article class="card"><div class="card-header"><h3>♜ Mi plantilla y contratos</h3><span class="chip">Salidas bajo tu control</span></div><div class="market-list">${sorted.map(p=>`<div class="market-card"><div><span class="market-name">${profileName(p)} <small class="muted">#${p.shirt}</small></span><span class="market-meta">${p.age} años · ${p.pos} · Media ${p.overall} · Potencial ${p.potential} · Contrato ${p.contractYears} temporada(s)</span></div><div class="market-controls"><div><span class="market-money">${fee(p.value)}</span><span class="market-meta">Salario ${fee(p.salary)}/jornada</span></div><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn small secondary" data-action="sell-player" data-player="${p.id}" ${s.players.length<=16||p.pos==='POR'&&s.players.filter(x=>x.pos==='POR').length<=1?'disabled':''}>Vender</button><button class="btn small ghost" data-action="renew-player" data-player="${p.id}" ${p.contractYears>=5?'disabled':''}>Renovar</button></div></div></div>`).join('')}</div></article>
       <article class="card" style="margin-top:18px"><h3>🎯 Desarrollo individual</h3><p class="muted smalltext">Selecciona un jugador para entrenar su atributo principal hasta su potencial.</p>${focusOptions?`<label class="form-label" for="training-focus">Futbolista en desarrollo</label><select id="training-focus" class="focus-select">${focusOptions}</select>`:'<p class="muted smalltext">Todos alcanzaron su potencial actual.</p>'}</article>
       <article class="card" style="margin-top:18px"><div class="card-header"><h3>📊 Actividad económica</h3><span class="chip">Últimas 12 operaciones</span></div><div class="finance-history">${movements}</div></article>
     </div></div>`;
@@ -4656,7 +4691,8 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       return;
     }
     if(b.dataset.reportTab&&openedReportId){closeReport();setTab(b.dataset.reportTab);return;}
-    if(b.dataset.statPlayer){openPerformanceDetail(b.dataset.statPlayer);return;}
+    if(b.dataset.profilePlayer){openPlayerProfile(b.dataset.profilePlayer,b.dataset.profileTab||'overview');return;}
+    if(b.dataset.statPlayer){if(profileLookup(b.dataset.statPlayer))openPlayerProfile(b.dataset.statPlayer,'stats');else openPerformanceDetail(b.dataset.statPlayer);return;}
     if(b.dataset.action==='read-report' && career){R.mark(career,b.dataset.report);save();render();return;}
     if(b.dataset.action==='read-all' && career){R.markAll(career);save();render();return;}
     if(b.dataset.job && career && !matchRun){
@@ -4840,8 +4876,9 @@ const tracks=[
  {id:'wayra',name:'Wayrapa Muspuynin',artist:'Alborada',segments:[[25,105],[230,115],[300,99]]}
 ];
 const configKey='mp-personal-soundtrack-settings-v1';
-let cfg={enabled:true,volume:0.55,full:false};
+let cfg={enabled:true,volume:0.55,full:true};
 try {cfg={...cfg,...JSON.parse(localStorage.getItem(configKey)||'{}')}}catch(e){}
+if(cfg.musicFlow!==5){cfg.full=true;cfg.musicFlow=5;try{localStorage.setItem(configKey,JSON.stringify(cfg))}catch(e){}}
 cfg.volume=Math.max(0,Math.min(1,Number(cfg.volume)||0));
 function saveCfg(){try{localStorage.setItem(configKey,JSON.stringify(cfg))}catch(e){}}
 const audio=new Audio();audio.preload='metadata';
@@ -4897,7 +4934,7 @@ async function start(t,ctx,force=false,resume=null){
  const file=files.get(t.id);if(!file)return;
  const token=++seq;changing=true;lastError='';
  try{
-  if(!audio.paused&&!(await fadeTo(0,2600,token)))return;
+  if(!audio.paused&&!(await fadeTo(0,4200,token)))return;
   if(token!==seq)return;
   audio.pause();if(url)URL.revokeObjectURL(url);
   url=URL.createObjectURL(file);audio.src=url;setLevel(0);current=t;lastContext=ctx;first=false;startedAt=Date.now();render();
@@ -4915,14 +4952,14 @@ async function start(t,ctx,force=false,resume=null){
   audio.currentTime=begin;
   if(!(await playback))await audio.play();
   if(token!==seq||inMatch()||document.hidden){audio.pause();return}
-  await fadeTo(cfg.volume,2100,token);render();
+  await fadeTo(cfg.volume,3000,token);render();
  }catch(e){if(token===seq){audio.pause();lastError='Pulsa Reproducir para activar el audio o revisa el archivo.';render()}}
  finally{if(token===seq)changing=false;}
 }
 function next(ctx=context()){if(changing||manualPause||!cfg.enabled||!unlocked||inMatch()||document.hidden)return;clearPosition();start(choose(ctx),ctx)}
 async function resumeMusic(){if(changing||manualPause||!cfg.enabled||!unlocked||inMatch()||document.hidden)return;const point=resumePoint;if(current&&audio.src&&audio.currentTime<clipEnd-0.1){const t=++seq;changing=true;try{if(audioContext)await audioContext.resume();setLevel(0);await audio.play();await fadeTo(cfg.volume,1600,t);if(t===seq){backgroundPaused=false;lastError='';clearPosition();}}catch(e){lastError='Pulsa Reproducir para continuar la misma canción.';}finally{if(t===seq)changing=false;render();}return;}if(point&&files.has(point.id)){const t=tracks.find(x=>x.id===point.id);if(t){await start(t,point.ctx||context(),true,point);if(!audio.paused){backgroundPaused=false;clearPosition();}return;}}backgroundPaused=false;next();}
 audio.addEventListener('ended',()=>next());
-audio.addEventListener('timeupdate',()=>{if(!changing&&!audio.paused&&clipEnd>0&&audio.currentTime>=clipEnd-3.4)next()});
+audio.addEventListener('timeupdate',()=>{if(!changing&&!audio.paused&&clipEnd>0&&audio.currentTime>=clipEnd-4.8)next()});
 audio.addEventListener('pause',render);
 audio.addEventListener('play',render);
 function tick(){
@@ -4936,7 +4973,7 @@ function tick(){
  if(c!==observed){observed=c;contextSince=Date.now()}
  if(!changing&&!manualPause&&unlocked&&files.size&&audio.paused&&!lastError){if(resumePoint)resumeMusic();else next(c);}
  else if(c!==lastContext&&Date.now()-contextSince>12000&&Date.now()-startedAt>55000&&!changing&&!manualPause&&unlocked&&!audio.paused){
-  const target=choose(c);if(c==='celebrate'&&target&&target.id!==current?.id)start(target,c);else lastContext=c;
+  const target=choose(c);lastContext=c;
  }
 }
 let observed='',panel,button,now,status,play,rows=new Map();
@@ -5010,7 +5047,7 @@ async function init(){
  document.addEventListener('pointerdown',()=>{activateAudio();if(!unlocked&&files.size&&!inMatch()&&!panel.hidden)return;if(!unlocked&&files.size&&!inMatch()&&cfg.enabled){unlocked=true;manualPause=false;lastError='';if(resumePoint||backgroundPaused)resumeMusic();else next()}},{capture:true,passive:true});
  setInterval(tick,500);
 }
-window.MP_SOUNDTRACK={version:4};
+window.MP_SOUNDTRACK={version:5};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 
