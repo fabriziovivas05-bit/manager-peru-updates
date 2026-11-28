@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14012,
-  "version": "1.4.3-r9",
-  "bytes": 13503684,
-  "sha256": "f923221b18b775e51c420094df743611febcd0338406958f829f47493c2b69ba",
+  "build": 14013,
+  "version": "1.4.3-r10",
+  "bytes": 13508618,
+  "sha256": "d733c69d4049a3b899a1cf91afa235f511eb71518096b147cc9d925e5f88e7a9",
   "minShell": 1,
-  "notes": "Conferencias con preguntas contextuales, cinco opciones por pregunta, rotación de temas y declaraciones rivales variadas. Sin nuevos mensajes rutinarios."
+  "notes": "Sustituciones con barras de energía y estados físicos, orden por fatiga, compatibilidad de puestos y comparación de condición del jugador saliente y entrante."
 }

@@ -1154,7 +1154,7 @@
 <style>.pc-panel{margin:16px 0}.pc-item{border-top:1px solid #385748;padding:14px 0;overflow-wrap:anywhere}.pc-item h3{font-size:17px;margin:8px 0}.pc-quote{border-left:3px solid #8cae77;padding:10px 12px;margin:10px 0;background:rgba(128,172,110,.08)}.pc-quote p{margin:6px 0}.pc-question{padding-top:12px}.pc-answer{display:block;width:100%;text-align:left;white-space:normal;min-height:48px;line-height:1.45;margin:8px 0}.press-home [data-pc-open]{margin-top:8px}</style><style>.personality-panel{margin-top:17px}.personality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}.personality-player{border:1px solid #385748;border-radius:10px;background:#132b20;min-width:0}.personality-player summary{display:flex;justify-content:space-between;align-items:center;gap:9px;cursor:pointer;padding:12px;min-height:52px;list-style:none}.personality-player summary:after{content:'+';color:#a7cdb0}.personality-player[open] summary:after{content:'−'}.personality-player summary small{display:block;color:#a7bcb0;font-size:11px}.personality-label{font-size:11px;text-align:right;color:#a5dfad}.personality-traits{padding:0 12px 12px;display:grid;gap:9px}.personality-line{display:flex;justify-content:space-between;font-size:12px;gap:8px}.personality-track{height:5px;background:#294436;border-radius:8px;overflow:hidden;margin-top:4px}.personality-track span{display:block;height:100%;background:#83c991;border-radius:8px}</style>
 <style>
 .squad-sort{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.squad-sort label{flex:1;min-width:130px;font-size:12px;color:#c3d6c8}.squad-sort select{width:100%;margin-top:4px}.pitch-wrap{position:relative}.pitch-clock-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(4,20,12,.88);color:#fff;border:1px solid #a4ce9b;border-radius:7px;padding:5px 10px;font-weight:800;font-size:clamp(11px,2.8vw,16px);z-index:4;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}.sub-setup select{font-size:13px;max-width:100%}
-</style><meta name="mp-engine-build" content="14012">
+</style><meta name="mp-engine-build" content="14013">
 </head>
 <body>
   <div class="layout">
@@ -4423,7 +4423,8 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       <div class="live-tactics"><div class="live-tactics-label">TU PLAN DE JUEGO · puedes cambiarlo durante el partido</div><div class="live-tactics-buttons">${Object.keys(tacticName).map(key=>`<button class="live-tactic ${career.tactic===key?'selected':''}" data-live-tactic="${key}">${tacticName[key]}</button>`).join('')}</div></div>
       <details class="match-control-panel" id="subs-panel"><summary>🔁 Sustituciones · abre para cambiar jugadores</summary>
         <div class="sub-inner"><p class="sub-status">Cambia a futbolistas de tu plantilla ficticia (sin nombres oficiales). Cinco sustituciones; el partido se pausa al abrir este panel. Comprueba el puesto táctico y la posición natural antes de confirmar.</p>
-        <div class="sub-setup"><label>Sale del campo<select id="sub-out"></select></label><label>Entra del banco<select id="sub-in"></select></label></div>
+        <div class="sub-setup" hidden style="display:none"><label>Sale del campo<select id="sub-out"></select></label><label>Entra del banco<select id="sub-in"></select></label></div>
+        <div id="mp-sub-fitness" aria-label="Seleccionar sustitución"></div>
         <div class="stamina-strip"><span>Promedio de condición física</span><b id="sub-stamina">100%</b></div>
         <button type="button" class="btn small" data-action="make-sub" id="sub-confirm">Confirmar sustitución</button>
         <button type="button" class="btn secondary small" data-action="close-subs">Terminar cambios y volver al partido</button><div class="sub-report" id="sub-report" aria-live="polite">Aún no has realizado cambios.</div></div></details>
@@ -4459,7 +4460,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       </div>
     </div></div>`;
     const subsPanel=document.getElementById('subs-panel');
-    subsPanel.addEventListener('toggle',()=>{const m=matchRun;if(!m||m.ended)return;if(subsPanel.open){if(m.subsOpen)return;m.subsOpen=true;m.subsWasPaused=m.paused;m.paused=true;
+    subsPanel.addEventListener('toggle',()=>{const m=matchRun;if(!m||m.ended)return;if(subsPanel.open){if(m.subsOpen)return;m.subsOpen=true;m.subSelectionReady=false;m.subsWasPaused=m.paused;m.paused=true;
       if(m.queue.length||m.replayFrames.length||m.visual.step!==m.sim.stepCount||m.visual.__replay){m.queue=[];m.replayFrames=[];m.playingReplay=false;m.visual=m.sim.snapshot();m.lastDisplayedStep=m.visual.step;m.lastShownFinal=m.sim.done;m.accumulator=frameInterval(m);document.getElementById('sub-report').textContent='Se alcanzó el minuto real de la simulación: '+Math.floor(m.visual.minute)+"'.";}
       updateMatchExtras(true);paintPitch(Math.min(1,m.accumulator/frameInterval(m)));updateMatchPauseUI();
     }else if(m.subsOpen){m.subsOpen=false;m.paused=!!m.subsWasPaused||!!document.hidden||!!m.settingsOpen;m.lastTime=0;m.lastPaint=0;updateMatchPauseUI();}});
@@ -4512,6 +4513,30 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     }
     return frame;
   }
+  function subFitness(value){
+    const v=Math.max(0,Math.min(100,Math.round(Number(value)||0)));
+    return {v,label:v>=80?'Fresco':v>=60?'Normal':v>=40?'Cansado':v>=20?'Muy cansado':'Agotado',color:v>=80?'#82d49e':v>=60?'#b6df80':v>=40?'#e6c768':v>=20?'#f0a266':'#f18b8b'};
+  }
+  function renderSubFitness(){
+    const m=matchRun,root=document.getElementById('mp-sub-fitness'),out=document.getElementById('sub-out'),inside=document.getElementById('sub-in');
+    if(!m||!root||!out||!inside)return;
+    const side=m.sim.teamIds.indexOf(career.clubId),roles=S.FORMATIONS[m.sim.formations[side]]?.roles||[];
+    const mine=m.sim.players.filter(p=>p.side===side);
+    const selected=mine.find(p=>p.index===Number(out.value)),incoming=m.sim.squadByShirt[side].get(Number(inside.value));
+    const row=(id,name,role,energy,active,disabled,extra,kind)=>{
+      const f=subFitness(energy);
+      return `<button type="button" data-mp-sub-kind="${kind}" data-mp-sub-id="${id}" aria-pressed="${active}" ${disabled?'disabled':''} style="display:block;width:100%;text-align:left;white-space:normal;padding:9px 10px;margin:0 0 5px;background:${active?'#294d3b':'#132d25'};color:#edf8ef;border:1px solid ${active?'#c8ed92':'#355347'};border-radius:9px;opacity:${disabled?.55:1}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:13px">${esc(name)}</b><strong style="color:${f.color};white-space:nowrap">${f.v}%</strong></div><div style="font-size:11px;margin:4px 0;color:#a7c4b4">${esc(role)} · ${esc(extra||f.label)}</div><div role="meter" aria-label="Condición física" aria-valuenow="${f.v}" aria-valuemin="0" aria-valuemax="100" style="height:6px;background:#30483e;border-radius:5px;overflow:hidden"><span style="display:block;background:${f.color};width:${f.v}%;height:100%"></span></div><div style="font-size:11px;margin-top:3px;color:${f.color}">${f.label}</div></button>`;
+    };
+    const tired=mine.filter(p=>p.energy<40&&!m.sim.subbedSlots[side].has(p.index)).length;
+    const fitRole=roles[Number(out.value)-1];
+    const outgoing=mine.slice().sort((a,b)=>a.energy-b.energy||a.index-b.index).map(p=>row(p.index,'#'+p.shirt+' '+p.name,roles[p.index-1]||p.skills?.pos||'—',p.energy,String(p.index)===out.value,m.sim.subbedSlots[side].has(p.index),m.sim.subbedSlots[side].has(p.index)?'Puesto ya sustituido':'','out')).join('');
+    const bench=[...inside.options].sort((a,b)=>Number(a.disabled)-Number(b.disabled)||(m.sim.squadByShirt[side].get(Number(b.value))?.fitness??100)-(m.sim.squadByShirt[side].get(Number(a.value))?.fitness??100)).map(o=>{
+      const p=m.sim.squadByShirt[side].get(Number(o.value)),fit=p&&fitRole?S.fit(p,fitRole):0;
+      return row(Number(o.value),'#'+o.value+' '+(p?.name||'Jugador'),p?.pos||'—',p?.fitness??100,o.value===inside.value,o.disabled,o.disabled?'Incompatible con el puesto':fit===0?'Posición natural':fit<=-12?'Fuera de posición':'Posición adaptada','in');
+    }).join('');
+    const diff=selected&&incoming?Math.round((incoming.fitness??100)-selected.energy):null;
+    root.innerHTML=`<div class="stamina-strip" style="margin:8px 0"><span>Jugadores con menos de 40%</span><b style="color:${tired?'#f0a266':'#82d49e'}">${tired}</b></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px"><section><h4 style="margin:8px 0">Sale del campo</h4><div class="smalltext muted" style="margin-bottom:6px">Ordenados del más cansado al más fresco</div><div style="max-height:260px;overflow:auto;overscroll-behavior:contain">${outgoing}</div></section><section><h4 style="margin:8px 0">Entra del banco</h4><div class="smalltext muted" style="margin-bottom:6px">Disponibilidad y adaptación al puesto</div><div style="max-height:260px;overflow:auto;overscroll-behavior:contain">${bench||'<p class="muted">No hay suplentes disponibles.</p>'}</div></section></div>${diff!==null?`<div class="card" style="margin-top:10px;padding:10px"><b>${esc(selected.name)} → ${esc(incoming.name)}</b><p class="smalltext" style="margin:5px 0">Condición: ${Math.round(selected.energy)}% → ${Math.round(incoming.fitness??100)}% · ${diff>=0?'+':''}${diff} puntos</p></div>`:''}`;
+  }
   function updateMatchExtras(forceRoster=false){
     const m=matchRun;if(!m)return;
     const mySide=m.sim.teamIds.indexOf(career.clubId);if(mySide===-1)return;
@@ -4530,12 +4555,18 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     out.innerHTML=mine.filter(p=>!m.sim.subbedSlots[mySide].has(p.index)).map(p=>`<option value="${p.index}">${roles[p.index-1]||'—'} | #${p.shirt} ${esc(p.name)} (${p.skills?.pos||'—'}) · ${Math.round(p.energy)}%</option>`).join('');
     inside.innerHTML=m.sim.bench[mySide].map(n=>{const p=m.sim.squadByShirt[mySide].get(n);return `<option value="${n}">${p?.pos||'—'} | #${n} ${esc(p?.name||'Jugador')} · ${p?.fitness??100}%</option>`;}).join('');
     if([...out.options].some(opt=>opt.value===wasOut))out.value=wasOut;
+    if(m.subsOpen&&!m.subSelectionReady){
+      const first=mine.filter(p=>p.index!==1&&!m.sim.subbedSlots[mySide].has(p.index)).sort((a,b)=>a.energy-b.energy)[0];
+      if(first)out.value=String(first.index);
+      m.subSelectionReady=true;
+    }
     if([...inside.options].some(opt=>opt.value===wasIn))inside.value=wasIn;
     updateSubChoices();
   }
   function updateSubChoices(){const m=matchRun;if(!m)return;const side=m.sim.teamIds.indexOf(career.clubId),out=document.getElementById('sub-out'),inside=document.getElementById('sub-in');if(!out||!inside)return;const role=S.FORMATIONS[m.sim.formations[side]]?.roles[Number(out.value)-1];const opts=[...inside.options];for(const o of opts){const p=m.sim.squadByShirt[side].get(Number(o.value));const fit=p&&role?S.fit(p,role):0;o.disabled=!!(p?.pos&&role&&((p.pos==='POR')!==(role==='POR')));o.textContent=`${p?.pos||'—'} | #${o.value} ${p?.name||'Jugador'} · ${p?.fitness??100}%${fit===0?' · Natural':fit<=-12?' · Fuera de posición':' · Adaptado'}`;}
     if(!opts.some(o=>o.value===inside.value&&!o.disabled)){const valid=opts.filter(o=>!o.disabled).sort((a,b)=>S.fit(m.sim.squadByShirt[side].get(Number(b.value))||{},role)-S.fit(m.sim.squadByShirt[side].get(Number(a.value))||{},role))[0];inside.value=valid?.value||'';}
     const confirm=document.getElementById('sub-confirm');if(confirm)confirm.disabled=m.sim.subsUsed[side]>=5||m.sim.done||!inside.value||!out.value;
+    if(m.subsOpen)renderSubFitness();
   }
   function frameSeconds(mode){return mode==='completo'?.54:mode==='ocasiones'?.72:.80;}
   function frameInterval(m){
@@ -4812,6 +4843,11 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     </div></div>`;
   }
   document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.mpSubKind&&matchRun?.subsOpen&&!b.disabled){
+      const sel=document.getElementById(b.dataset.mpSubKind==='out'?'sub-out':'sub-in');
+      if(sel&&[...sel.options].some(o=>o.value===b.dataset.mpSubId&&!o.disabled)){sel.value=b.dataset.mpSubId;updateSubChoices();}
+      return;
+    }
     if(b.dataset.moraleTalk&&career&&!matchRun){const r=V.talk(career,b.dataset.moraleTalk);if(r.ok){save();render();}showToast(r.message);return;}
     if(b.dataset.pcOpen&&career&&!matchRun){modal.innerHTML='';pressFilter='conferencias';setTab('prensa');return;}
     if(b.dataset.pcStart&&career&&!matchRun){const kind=b.dataset.pcStart,f=conferenceFixtures()[kind];if(PC.get(career,kind,f,true)){save();render();}return;}
