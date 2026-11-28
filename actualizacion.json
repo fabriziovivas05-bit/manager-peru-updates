@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14013,
-  "version": "1.4.3-r10",
-  "bytes": 13508618,
-  "sha256": "d733c69d4049a3b899a1cf91afa235f511eb71518096b147cc9d925e5f88e7a9",
+  "build": 14014,
+  "version": "1.4.3-r11",
+  "bytes": 13513163,
+  "sha256": "13a17a914de203267f92c4839c98fdad0060bc12dadc676f1ffbe199a565433a",
   "minShell": 1,
-  "notes": "Sustituciones con barras de energía y estados físicos, orden por fatiga, compatibilidad de puestos y comparación de condición del jugador saliente y entrante."
+  "notes": "Banner de gol con club, goleador, minuto y marcador. Botón para saltar repeticiones y volver al punto real del partido sin recalcular jugadas."
 }

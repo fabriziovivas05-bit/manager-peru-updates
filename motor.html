@@ -1154,7 +1154,7 @@
 <style>.pc-panel{margin:16px 0}.pc-item{border-top:1px solid #385748;padding:14px 0;overflow-wrap:anywhere}.pc-item h3{font-size:17px;margin:8px 0}.pc-quote{border-left:3px solid #8cae77;padding:10px 12px;margin:10px 0;background:rgba(128,172,110,.08)}.pc-quote p{margin:6px 0}.pc-question{padding-top:12px}.pc-answer{display:block;width:100%;text-align:left;white-space:normal;min-height:48px;line-height:1.45;margin:8px 0}.press-home [data-pc-open]{margin-top:8px}</style><style>.personality-panel{margin-top:17px}.personality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}.personality-player{border:1px solid #385748;border-radius:10px;background:#132b20;min-width:0}.personality-player summary{display:flex;justify-content:space-between;align-items:center;gap:9px;cursor:pointer;padding:12px;min-height:52px;list-style:none}.personality-player summary:after{content:'+';color:#a7cdb0}.personality-player[open] summary:after{content:'−'}.personality-player summary small{display:block;color:#a7bcb0;font-size:11px}.personality-label{font-size:11px;text-align:right;color:#a5dfad}.personality-traits{padding:0 12px 12px;display:grid;gap:9px}.personality-line{display:flex;justify-content:space-between;font-size:12px;gap:8px}.personality-track{height:5px;background:#294436;border-radius:8px;overflow:hidden;margin-top:4px}.personality-track span{display:block;height:100%;background:#83c991;border-radius:8px}</style>
 <style>
 .squad-sort{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.squad-sort label{flex:1;min-width:130px;font-size:12px;color:#c3d6c8}.squad-sort select{width:100%;margin-top:4px}.pitch-wrap{position:relative}.pitch-clock-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(4,20,12,.88);color:#fff;border:1px solid #a4ce9b;border-radius:7px;padding:5px 10px;font-weight:800;font-size:clamp(11px,2.8vw,16px);z-index:4;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}.sub-setup select{font-size:13px;max-width:100%}
-</style><meta name="mp-engine-build" content="14013">
+</style><meta name="mp-engine-build" content="14014">
 </head>
 <body>
   <div class="layout">
@@ -4414,7 +4414,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       <div class="dialog-top"><div><div class="overline">${postseason?esc(fixture.stage+" · "+(fixture.legIndex===0?"IDA":"VUELTA")):"FECHA "+(career.round+1)+" · "+phase(career.round).toUpperCase()}</div><h2>Partido 2D en vivo</h2></div><div class="match-heading-actions"><button type="button" class="gear-button" id="match-gear" data-action="open-match-settings" aria-haspopup="dialog" aria-controls="match-settings-backdrop" aria-label="Abrir configuración del partido" title="Configuración del partido">⚙</button></div></div>
       <div class="broadcast-top"><span class="live-indicator">TRANSMISIÓN 2D · EN VIVO</span><span id="broadcast-phase">PRIMER TIEMPO</span></div>
       <div class="match-top"><div class="match-team">${shield(h.id,true)} ${h.name}</div><div class="match-score"><span id="match-h">0</span> : <span id="match-a">0</span></div><div class="match-team">${a.name} ${shield(a.id,true)}</div></div>
-      ${fixtureInfo(fixture,true)}<div class="pitch-wrap" id="pitch-wrap" ${matchRun.prefs.display==='commentary'?'hidden':''}><canvas id="pitch" width="800" height="480" aria-label="Partido 2D con 22 jugadores, recorridos curvos, movimientos laterales, remates y repeticiones"></canvas><button class="mp-exit-fullscreen" data-action="fullscreen" type="button" aria-label="Salir de pantalla completa">✕ Salir</button><div class="pitch-clock-hud" id="pitch-clock-hud">00:00 · 0 – 0</div><div class="match-paused-overlay" id="match-paused-overlay" hidden><span>⏸ PARTIDO EN PAUSA</span></div></div>
+      ${fixtureInfo(fixture,true)}<div id="mp-goal-commentary" hidden style="margin:8px 0;padding:12px;background:#163d2c;border:1px solid #bde68e;border-radius:12px;text-align:center;color:#fff" role="status"></div><div class="pitch-wrap" id="pitch-wrap" ${matchRun.prefs.display==='commentary'?'hidden':''}><canvas id="pitch" width="800" height="480" aria-label="Partido 2D con 22 jugadores, recorridos curvos, movimientos laterales, remates y repeticiones"></canvas><button class="mp-exit-fullscreen" data-action="fullscreen" type="button" aria-label="Salir de pantalla completa">✕ Salir</button><div class="pitch-clock-hud" id="pitch-clock-hud">00:00 · 0 – 0</div><div id="mp-goal-banner" hidden role="status" style="display:none;position:absolute;left:5%;right:5%;top:22%;z-index:5;text-align:center;padding:12px 8px;border:2px solid #bde68e;border-radius:13px;background:#0b251def;color:#fff;pointer-events:none;box-shadow:0 5px 25px #0008"></div><button type="button" id="mp-skip-pitch" data-action="skip-replay" hidden style="display:none;position:absolute;right:9px;bottom:12px;z-index:8;background:#183d30;color:white;border:1px solid #bde68e;border-radius:8px;padding:9px 12px;font-weight:bold">Saltar repetición ⏭</button><div class="match-paused-overlay" id="match-paused-overlay" hidden><span>⏸ PARTIDO EN PAUSA</span></div></div>
       <div class="commentary-only-view" id="commentary-only-view" ${matchRun.prefs.display==='pitch'?'hidden':''}><b>🎙 Solo comentarios</b><p>El partido continúa calculándose en directo. Sigue los acontecimientos en el relato y la cronología.</p></div>
       <div class="pitch-overlay" id="pitch-overlay" ${matchRun.prefs.display==='commentary'?'hidden':''}><span id="replay-flag" class="replay-flag" hidden>↶ REPETICIÓN DEL GOL</span><span id="pitch-tip">${S.FORMATIONS[career.squad.formation].name} · tu once elegido</span><button type="button" class="mini-button" data-action="fullscreen">⤢ Ampliar cancha</button></div>
       <div class="live-quickstats" id="quick-stats" ${matchRun.prefs.stats?'':'hidden'}><div><b id="match-stamina">100%</b><small>Condición de tu once</small></div><div><b id="match-subcount">0 / 5</b><small>Cambios utilizados</small></div><div><b id="match-passes">0 – 0</b><small>Pases completados</small></div></div>
@@ -4429,7 +4429,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
         <button type="button" class="btn small" data-action="make-sub" id="sub-confirm">Confirmar sustitución</button>
         <button type="button" class="btn secondary small" data-action="close-subs">Terminar cambios y volver al partido</button><div class="sub-report" id="sub-report" aria-live="polite">Aún no has realizado cambios.</div></div></details>
       <div id="match-commentary" class="commentary" role="status">¡Comienza el partido! Rueda la pelota.</div>
-      <div class="match-bottom"><div class="match-clock">⏱ <span id="match-minute">0</span>' <span class="muted smalltext" id="match-status">Primer tiempo</span></div><div class="match-controls"><button class="btn secondary small" data-action="replay" id="replay-btn" disabled>↶ Repetir gol</button><button class="btn secondary small" data-action="pause">⏸ Pausar</button><button class="btn small" data-action="skip">Ir al final</button></div></div>
+      <div class="match-bottom"><div class="match-clock">⏱ <span id="match-minute">0</span>' <span class="muted smalltext" id="match-status">Primer tiempo</span></div><div class="match-controls"><button class="btn secondary small" data-action="replay" id="replay-btn" disabled>↶ Repetir gol</button><button class="btn small" id="mp-skip-replay" data-action="skip-replay" hidden>Saltar repetición ⏭</button><button class="btn secondary small" data-action="pause">⏸ Pausar</button><button class="btn small" data-action="skip">Ir al final</button></div></div>
       <div id="play-feed" class="play-feed" aria-label="Acciones recientes" ${matchRun.prefs.timeline?'':'hidden'}></div>
 
       <div class="match-settings-backdrop" id="match-settings-backdrop" hidden>
@@ -4461,7 +4461,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     </div></div>`;
     const subsPanel=document.getElementById('subs-panel');
     subsPanel.addEventListener('toggle',()=>{const m=matchRun;if(!m||m.ended)return;if(subsPanel.open){if(m.subsOpen)return;m.subsOpen=true;m.subSelectionReady=false;m.subsWasPaused=m.paused;m.paused=true;
-      if(m.queue.length||m.replayFrames.length||m.visual.step!==m.sim.stepCount||m.visual.__replay){m.queue=[];m.replayFrames=[];m.playingReplay=false;m.visual=m.sim.snapshot();m.lastDisplayedStep=m.visual.step;m.lastShownFinal=m.sim.done;m.accumulator=frameInterval(m);document.getElementById('sub-report').textContent='Se alcanzó el minuto real de la simulación: '+Math.floor(m.visual.minute)+"'.";}
+      if(m.queue.length||m.replayFrames.length||m.visual.step!==m.sim.stepCount||m.visual.__replay){m.queue=[];m.replayFrames=[];m.playingReplay=false;m.replayReturn=null;m.visual=m.sim.snapshot();m.lastDisplayedStep=m.visual.step;m.lastShownFinal=m.sim.done;m.accumulator=frameInterval(m);document.getElementById('sub-report').textContent='Se alcanzó el minuto real de la simulación: '+Math.floor(m.visual.minute)+"'.";}
       updateMatchExtras(true);paintPitch(Math.min(1,m.accumulator/frameInterval(m)));updateMatchPauseUI();
     }else if(m.subsOpen){m.subsOpen=false;m.paused=!!m.subsWasPaused||!!document.hidden||!!m.settingsOpen;m.lastTime=0;m.lastPaint=0;updateMatchPauseUI();}});
     paintPitch(1);updateMatchExtras(true);
@@ -4495,11 +4495,46 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     return {...final,action:{...final.action,cut:true,kind:'final'}};
   }
   // La repetición reproduce instantáneas: jamás vuelve a ejecutar el motor ni modifica el resultado.
+  function goalBanner(m,frame){
+    if(!frame||frame.__replay||frame.action?.kind!=='gol'||m.lastBannerStep===frame.step)return;
+    m.lastBannerStep=frame.step;
+    const side=frame.action.side,club=team(m.sim.teamIds[side]);
+    const player=frame.players.find(p=>p.side===side&&p.index===frame.action.fromCarrier+1);
+    const goal=(m.sim.events||[]).filter(e=>e.kind==='gol'&&e.team===club.id&&e.minute===Math.max(1,Math.min(90,Math.round(frame.minute)))).slice(-1)[0];
+    const scorer=player?.name||goal?.scorer||'Goleador no registrado';
+    const content=`<div style="font-size:clamp(18px,4vw,29px);font-weight:900;line-height:1.15">⚽ ¡GOOOOL DE ${esc(club.name.toUpperCase())}!</div><div style="font-size:13px;margin-top:5px">${Math.max(1,Math.min(90,Math.round(frame.minute)))}' · ${esc(scorer)}</div><div style="font-size:19px;font-weight:800;margin-top:6px">${frame.score.join(' – ')}</div>`;
+    m.goalBanner={content,remaining:2.8};
+    for(const id of ['mp-goal-banner','mp-goal-commentary']){const node=document.getElementById(id);if(node){node.innerHTML=content;node.hidden=false;if(node.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:250,easing:'ease-out'});}}
+  }
+  function replayControls(m){
+    const active=!!(m.replayFrames.length||m.playingReplay||m.visual?.__replay||m.replayReturn);
+    for(const id of ['mp-skip-replay','mp-skip-pitch']){const b=document.getElementById(id);if(b){b.hidden=!active;b.style.display=active?'':'none';}}
+    const replay=document.getElementById('replay-btn');if(replay)replay.disabled=active||!m.lastGoalClip?.length;
+  }
+  function restoreReplay(m){
+    const live=m.replayReturn;
+    m.replayFrames=[];m.playingReplay=false;m.replayReturn=null;
+    if(!live)return null;
+    const frame={...live.frame,__replay:false,__confirmedGoal:live.frame.action?.kind==='gol'};
+    m.paused=!!live.paused||!!m.settingsOpen||!!m.subsOpen||document.hidden;
+    m.lastTime=0;m.lastPaint=0;
+    return frame;
+  }
+  function skipReplay(){
+    const m=matchRun;if(!m||!m.replayReturn||m.subsOpen||m.settingsOpen)return;
+    const frame=restoreReplay(m);if(!frame)return;
+    m.visual=frame;m.lastDisplayedStep=frame.step;
+    m.accumulator=frameInterval(m);
+    m.lastShownFinal=m.sim.done&&m.queue.length===0&&frame.step===m.sim.stepCount;
+    m.lastHudFrame=null;
+    replayControls(m);updateMatchPauseUI();paintPitch(1);
+  }
   function nextVisibleFrame(m){
     if(m.replayFrames.length){
       m.playingReplay=true;
       return {...m.replayFrames.shift(),__replay:true};
     }
+    if(m.replayReturn){const live=restoreReplay(m);if(live){updateMatchPauseUI();return live;}}
     m.playingReplay=false;
     const frame=simVisibleFrame(m);
     if(!frame)return null;
@@ -4509,7 +4544,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       m.lastGoalClip=clip.map(s=>({...s}));m.replayScore=[...frame.score];m.goalClips++;
       const replayButton=document.getElementById('replay-btn');if(replayButton)replayButton.disabled=false;
       // La repetición automática solo aparece en el primer gol de cada clip.
-      if(m.prefs.goalReplays)m.replayFrames=clip.slice().map(s=>({...s,__replay:true}));
+      if(m.prefs.goalReplays){m.replayReturn={frame,paused:false};m.replayFrames=clip.slice().map(s=>({...s,__replay:true}));}
     }
     return frame;
   }
@@ -4592,20 +4627,28 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       if(m.accumulator>=interval){
         m.accumulator-=interval;
         if(m.lastShownFinal){finishMatch();return;}
+        const previous=m.visual;if(previous?.action?.kind==='gol'&&!previous.__replay)goalBanner(m,previous);
         const frame=nextVisibleFrame(m);
         if(!frame){finishMatch();return;}
         m.visual=frame;
         m.lastDisplayedStep=frame.step;
-        m.lastShownFinal=m.sim.done&&m.queue.length===0&&m.replayFrames.length===0&&frame.step===m.sim.stepCount;
+        m.lastShownFinal=m.sim.done&&m.queue.length===0&&m.replayFrames.length===0&&!m.replayReturn&&!frame.__replay&&frame.step===m.sim.stepCount;
         updateMatchExtras();
       }
     }
     const snapshot=m.visual;
     const byId=id=>document.getElementById(id);
     const progress=Math.min(1,m.accumulator/frameInterval(m));
-    const shownScore=[...snapshot.score];
+    const shownScore=[...(snapshot.__replay&&m.replayReturn?m.replayReturn.frame.score:snapshot.score)];
+    if(snapshot.action?.kind==='gol'&&!snapshot.__replay&&progress>=.88)goalBanner(m,snapshot);
+    if(m.goalBanner&&!m.paused)m.goalBanner.remaining-=dt;
+    const bannerActive=!!(m.goalBanner&&m.goalBanner.remaining>0);
+    const pitchBanner=byId('mp-goal-banner'),commentBanner=byId('mp-goal-commentary');
+    if(pitchBanner){pitchBanner.hidden=!(bannerActive&&m.prefs.display==='pitch');pitchBanner.style.display=pitchBanner.hidden?'none':'';}
+    if(commentBanner){commentBanner.hidden=!(bannerActive&&m.prefs.display==='commentary');commentBanner.style.display=commentBanner.hidden?'none':'';}
+    replayControls(m);
     // El gol aparece en el marcador cuando la pelota alcanza la portería.
-    if(snapshot.action?.kind==='gol' && progress < .88 && !snapshot.__replay){shownScore[snapshot.action.side]--; }
+    if(snapshot.action?.kind==='gol' && progress < .88 && !snapshot.__replay && !snapshot.__confirmedGoal){shownScore[snapshot.action.side]--; }
     const clock=byId('pitch-clock-hud');if(clock){const totalSec=Math.round(snapshot.minute*60);const label=String(Math.floor(totalSec/60)).padStart(2,'0')+':'+String(totalSec%60).padStart(2,'0')+' · '+shownScore.join(' – ')+(snapshot.__replay?' · REP.':'');if(clock.textContent!==label)clock.textContent=label;}
     const visibleScore=shownScore.join(':');
     if(m.lastHudScore!==visibleScore){
@@ -4940,7 +4983,9 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       document.getElementById('sub-report').textContent=result.message;
       if(result.ok){matchRun.visual=matchRun.sim.snapshot();matchRun.accumulator=frameInterval(matchRun);updateMatchExtras(true);paintPitch(1);showToast(result.message);}
     }break;
-    case 'replay':if(matchRun&&!matchRun.subsOpen&&matchRun.lastGoalClip?.length){
+    case 'skip-replay':skipReplay();break;
+    case 'replay':if(matchRun&&!matchRun.subsOpen&&!matchRun.settingsOpen&&!matchRun.replayReturn&&matchRun.lastGoalClip?.length){
+      matchRun.replayReturn={frame:matchRun.visual,paused:matchRun.paused};
       matchRun.replayFrames=matchRun.lastGoalClip.map(s=>({...s,__replay:true}));
       matchRun.lastShownFinal=false;matchRun.paused=false;matchRun.accumulator=0;
       const p=document.querySelector('[data-action="pause"]');if(p)p.textContent='⏸ Pausar';
