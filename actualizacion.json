@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14006,
-  "version": "1.4.3-r3",
-  "bytes": 13480244,
-  "sha256": "1e98930644ae38ce46fdd8f88986e3f6b10b8c745cd30f3846516952da10acfd",
+  "build": 14007,
+  "version": "1.4.3-r4",
+  "bytes": 13481503,
+  "sha256": "bef32dde8679b71d61846574afa22f3f272845f9fda8f44256c3bd994543e92d",
   "minShell": 1,
-  "notes": "Continuidad musical al minimizar. Fichas de partidos con sede, localía, competición e historial de enfrentamientos."
+  "notes": "Centro de prensa con referencias a medios deportivos peruanos reales, conferencias y estilo editorial contextual. Noticias generadas por la partida."
 }
