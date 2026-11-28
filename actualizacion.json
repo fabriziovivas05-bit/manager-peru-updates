@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14007,
-  "version": "1.4.3-r4",
-  "bytes": 13481503,
-  "sha256": "bef32dde8679b71d61846574afa22f3f272845f9fda8f44256c3bd994543e92d",
+  "build": 14008,
+  "version": "1.4.3-r5",
+  "bytes": 13481896,
+  "sha256": "0ec00278e722444f1c3f7282f216311f31a28c7b28469f717c185fe4ce799656",
   "minShell": 1,
-  "notes": "Centro de prensa con referencias a medios deportivos peruanos reales, conferencias y estilo editorial contextual. Noticias generadas por la partida."
+  "notes": "Nueva sección Farándula con referencias a Magaly TV La Firme, Amor y Fuego, América Hoy, América Espectáculos y Trome. Contenido generado por la partida."
 }
