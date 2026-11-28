@@ -1154,7 +1154,7 @@
 <style>.pc-panel{margin:16px 0}.pc-item{border-top:1px solid #385748;padding:14px 0;overflow-wrap:anywhere}.pc-item h3{font-size:17px;margin:8px 0}.pc-quote{border-left:3px solid #8cae77;padding:10px 12px;margin:10px 0;background:rgba(128,172,110,.08)}.pc-quote p{margin:6px 0}.pc-question{padding-top:12px}.pc-answer{display:block;width:100%;text-align:left;white-space:normal;min-height:48px;line-height:1.45;margin:8px 0}.press-home [data-pc-open]{margin-top:8px}</style><style>.personality-panel{margin-top:17px}.personality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}.personality-player{border:1px solid #385748;border-radius:10px;background:#132b20;min-width:0}.personality-player summary{display:flex;justify-content:space-between;align-items:center;gap:9px;cursor:pointer;padding:12px;min-height:52px;list-style:none}.personality-player summary:after{content:'+';color:#a7cdb0}.personality-player[open] summary:after{content:'−'}.personality-player summary small{display:block;color:#a7bcb0;font-size:11px}.personality-label{font-size:11px;text-align:right;color:#a5dfad}.personality-traits{padding:0 12px 12px;display:grid;gap:9px}.personality-line{display:flex;justify-content:space-between;font-size:12px;gap:8px}.personality-track{height:5px;background:#294436;border-radius:8px;overflow:hidden;margin-top:4px}.personality-track span{display:block;height:100%;background:#83c991;border-radius:8px}</style>
 <style>
 .squad-sort{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.squad-sort label{flex:1;min-width:130px;font-size:12px;color:#c3d6c8}.squad-sort select{width:100%;margin-top:4px}.pitch-wrap{position:relative}.pitch-clock-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(4,20,12,.88);color:#fff;border:1px solid #a4ce9b;border-radius:7px;padding:5px 10px;font-weight:800;font-size:clamp(11px,2.8vw,16px);z-index:4;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}.sub-setup select{font-size:13px;max-width:100%}
-</style><meta name="mp-engine-build" content="14011">
+</style><meta name="mp-engine-build" content="14012">
 </head>
 <body>
   <div class="layout">
@@ -3147,14 +3147,146 @@ function init(c){if(!c.conferences||c.conferences.version!==1)c.conferences={ver
 function key(c,kind,f){return [c.world.year,c.clubId,kind,f.id||[f.home,f.away,f.round,f.tieId,f.legIndex].join('-')].join(':');}
 const opt=(text,fan,board,rep,reaction)=>({text,fan,board,rep,reaction});
 const q=(source,text,options)=>({source,text,options});
-function questions(c,kind,f){const rival=name(f.home===c.clubId?f.away:f.home);const pre=kind==='pre';const own=f.home===c.clubId?f.hg:f.ag,against=f.home===c.clubId?f.ag:f.hg;let first;
-if(pre)first=q('Tribuna Local','¿Qué espera del encuentro ante '+rival+'?',[opt('Respetamos al rival. Vamos a competir por los tres puntos.',1,1,0,'Mensaje prudente y competitivo.'),opt('Tenemos equipo para ganar. Confío plenamente en mis jugadores.',2,0,1,'El hincha celebra la ambición.'),opt('Un empate no sería un mal resultado; debemos ser realistas.',-1,0,0,'Parte de la afición esperaba más ambición.')]);
-else if(own>against)first=q('Tribuna Local','Tras la victoria, ¿a quién atribuye el resultado?',[opt('El mérito es de todo el equipo y su trabajo.',2,1,0,'Se valora el reconocimiento colectivo.'),opt('Nuestra planificación táctica fue decisiva.',1,0,1,'Los medios destacan al entrenador.'),opt('Ganamos, pero aún debemos mejorar mucho.',0,1,0,'La directiva valora la exigencia.')]);
-else if(own===against)first=q('Tribuna Local','¿Cómo analiza el empate ante '+rival+'?',[opt('Sumamos un punto, pero debemos corregir errores.',1,1,0,'Autocrítica bien recibida.'),opt('Estoy satisfecho con el esfuerzo del grupo.',1,0,0,'Los hinchas valoran el respaldo.'),opt('Dejamos escapar una oportunidad. El rendimiento no fue suficiente.',-1,1,0,'La prensa destaca el tono exigente.')]);
-else first=q('Tribuna Local','¿Qué explicación le da a la hinchada tras la derrota?',[opt('Asumo mi responsabilidad. Trabajaremos para corregirlo.',1,1,1,'La afición valora la autocrítica.'),opt('No voy a señalar a nadie. Debemos reaccionar como grupo.',2,0,0,'El mensaje protege al colectivo.'),opt('Nos faltó intensidad y exigiremos una respuesta en el siguiente partido.',-1,0,0,'El tono genera debate entre los hinchas.')]);
-const incident=D.pending(c)[0];
-let second=incident?q('Vestuario Nacional','Hay un caso de vestuario '+(incident.status==='rumor'?'sin verificar':incident.status==='privado'?'relativo a una actividad privada':'confirmado por el club')+'. ¿Qué posición toma?',[opt('Lo trataremos internamente, respetando los hechos y al jugador.',1,1,0,'Mensaje institucional; el caso sigue pendiente.'),opt('No haré comentarios sobre asuntos privados ni rumores.',0,0,0,'La prensa respeta la reserva.'),opt('El reglamento interno se aplica por igual; evaluaremos el caso.',1,0,0,'La directiva espera una decisión formal.')]):pre?q('Radar de la Liga','¿Qué importancia tendrá el apoyo de la hinchada?',[opt('Su apoyo es fundamental, incluso en los momentos difíciles.',2,0,0,'La tribuna agradece el mensaje.'),opt('Lo más importante será mantener el orden táctico.',0,1,0,'La directiva aprecia el enfoque deportivo.'),opt('Sabemos que los resultados son nuestra responsabilidad.',1,0,1,'La prensa destaca el compromiso.')]):q('Radar de la Liga','¿Cuál será la prioridad tras este resultado?',[opt('Recuperar al equipo y preparar el próximo encuentro.',0,1,0,'Enfoque profesional.'),opt('Escuchar a la afición y devolverle su confianza.',2,0,0,'Mensaje cercano a la tribuna.'),opt('Evaluar el rendimiento y dar oportunidades por mérito.',1,0,0,'Se valora la competencia deportiva.')]);
-return [first,second];}
+function questions(c,kind,f){
+ const rivalId=f.home===c.clubId?f.away:f.home,rival=name(rivalId),home=f.home===c.clubId,pre=kind==='pre';
+ const own=home?f.hg:f.ag,against=home?f.ag:f.hg;
+ const rank=E.table(c).findIndex(t=>t.id===c.clubId)+1;
+ const incident=D.pending(c)[0],conflict=window.ManagerConflicts?.pending?.(c)?.[0]||c.conflicts?.cases?.find(x=>x.club===c.clubId&&x.year===c.world.year&&x.status==='pending');
+ const recent=init(c).entries.filter(x=>x.club===c.clubId&&x.year===c.world.year).slice(0,12);
+ const used=recent.flatMap(x=>(x.questions||[]).map(y=>y.topic||y.text));
+ const media=['Ovación','RPP Deportes','Depor','Líbero','Deporte Total'];
+ const pool=[];
+ const add=(topic,text,answers,priority=0)=>{
+   const source=media[(E.hash(topic+String(f.id||c.round))>>>0)%media.length];
+   const options=answers.map(([text,fan,board,rep,reaction])=>opt(text,fan,board,rep,reaction));
+   pool.push({...q(source,text,options),topic,priority});
+ };
+ if(pre){
+ add('plan','¿Qué aspecto táctico será decisivo ante '+rival+'?',[
+ ['Controlar el centro y elegir bien cuándo acelerar.',1,1,0,'Se destaca la claridad táctica.'],
+ ['Presionar arriba para que no puedan elaborar.',2,0,1,'La propuesta despierta expectativa.'],
+ ['Proteger nuestra área y salir con velocidad.',0,1,0,'La directiva valora la prudencia.'],
+ ['No revelaré nuestro planteamiento antes del encuentro.',0,0,0,'El entrenador mantiene la reserva.'],
+ ['Nos adaptaremos a lo que ocurra en el campo.',1,0,0,'Se aprecia la flexibilidad.']]);
+ add('localia',home?'¿Siente la obligación de ganar ante su propia afición?':'¿Cómo afrontarán la presión de jugar en campo contrario?',[
+ ['La presión forma parte de este oficio; estamos preparados.',1,1,0,'El mensaje transmite seguridad.'],
+ ['Queremos imponer nuestra personalidad desde el inicio.',2,0,1,'La hinchada celebra la ambición.'],
+ ['No cambiaremos todo por la localía.',0,1,0,'Se reconoce la continuidad del plan.'],
+ ['Primero debemos evitar errores innecesarios.',0,0,0,'La prensa interpreta un tono cauteloso.'],
+ ['El resultado dependerá de nuestra concentración, no del escenario.',1,0,0,'Se destaca el enfoque deportivo.']]);
+ add('once','¿Habrá cambios en el once inicial?',[
+ ['Elegiré a quienes estén en mejores condiciones.',1,1,0,'La competencia interna gana protagonismo.'],
+ ['Confío en la base que viene trabajando junta.',1,0,0,'Se valora la continuidad.'],
+ ['Algunos futbolistas merecen una oportunidad.',1,0,1,'La prensa destaca las alternativas.'],
+ ['La alineación se conocerá antes del partido.',0,0,0,'No se adelanta información.'],
+ ['El rival exige ajustes; todavía estoy evaluándolos.',0,1,0,'Se reconoce la preparación.']]);
+ add('rival','¿Cuál es su valoración de '+rival+'?',[
+ ['Es un rival respetable, con virtudes que hemos estudiado.',1,1,0,'Declaración respetuosa.'],
+ ['Tenemos argumentos para competir de igual a igual.',2,0,1,'La afición recibe un mensaje ambicioso.'],
+ ['Su entrenador merece respeto; será un duelo interesante.',1,0,0,'Se destaca el reconocimiento al adversario.'],
+ ['Prefiero concentrarme en nuestras fortalezas.',0,1,0,'Se evita entrar en comparaciones.'],
+ ['No hay favoritos hasta que termine el partido.',0,0,0,'La prensa recoge un mensaje prudente.']]);
+ add('objetivos',rank>0&&rank<=4?'¿Se considera candidato al título por su posición en la tabla?':rank>=15?'¿Cómo gestionará la necesidad de sumar puntos?':'¿Qué objetivo se plantea para las próximas jornadas?',[
+ ['El objetivo inmediato es competir bien en cada fecha.',1,1,0,'Se valora el enfoque gradual.'],
+ ['Queremos estar lo más arriba posible.',2,0,1,'La hinchada celebra la aspiración.'],
+ ['Hay que mejorar la regularidad antes de hacer promesas.',0,1,0,'La directiva aprecia el realismo.'],
+ ['No nos obsesionaremos con la tabla todavía.',0,0,0,'La prensa señala un mensaje reservado.'],
+ ['Los resultados deben respaldar nuestras palabras.',1,0,0,'Se destaca la exigencia.']]);
+ add('cantera','¿Qué espacio tendrán los jóvenes en su proyecto?',[
+ ['Los minutos se ganan con trabajo, sin importar la edad.',1,1,0,'Se reconoce la meritocracia.'],
+ ['Quiero dar oportunidades a quienes estén preparados.',2,0,1,'La afición apoya el desarrollo juvenil.'],
+ ['Su formación necesita paciencia y acompañamiento.',1,0,0,'Se destaca la protección al talento.'],
+ ['No prometo titularidades antes de evaluar al grupo.',0,1,0,'La directiva valora la cautela.'],
+ ['Necesitamos combinar experiencia y juventud.',1,0,0,'Se aprecia el equilibrio.']]);
+ add('mercado','¿El plantel necesita refuerzos para competir mejor?',[
+ ['Primero evaluaré el rendimiento de quienes ya tenemos.',1,1,0,'Se respalda al plantel actual.'],
+ ['Si encontramos una buena oportunidad, la estudiaremos.',1,0,0,'Se mantiene abierta la posibilidad.'],
+ ['Buscamos calidad, no contratar por contratar.',0,1,1,'Se valora la planificación.'],
+ ['No comentaré negociaciones que no estén cerradas.',0,0,0,'El club conserva la discreción.'],
+ ['La prioridad es mejorar con los recursos disponibles.',1,1,0,'Se destaca la responsabilidad económica.']]);
+ add('carga','¿Cómo equilibrará la preparación física con las exigencias del encuentro?',[
+ ['La intensidad tiene que ser sostenible durante todo el partido.',1,1,0,'Se destaca la gestión física.'],
+ ['La recuperación será clave para llegar bien.',0,1,0,'Se valora la preparación.'],
+ ['Utilizaremos alternativas si alguien no está al cien por ciento.',1,0,0,'Se reconoce la gestión del plantel.'],
+ ['No arriesgaré innecesariamente la salud de un jugador.',1,1,0,'Se aprecia la prudencia.'],
+ ['La exigencia será alta, pero controlada.',1,0,1,'El mensaje transmite ambición.']]);
+ }else{
+ if(own>against)add('win','¿Qué fue lo más importante para conseguir esta victoria?',[
+ ['El orden colectivo nos permitió competir mejor.',2,1,0,'La afición reconoce el trabajo colectivo.'],
+ ['La lectura de los momentos del partido fue determinante.',1,0,1,'Se destaca el planteamiento.'],
+ ['La entrega de los jugadores merece el reconocimiento.',2,0,0,'El vestuario recibe respaldo.'],
+ ['El resultado es positivo, pero hay aspectos por mejorar.',0,1,0,'Se valora la exigencia.'],
+ ['Supimos aprovechar las oportunidades decisivas.',1,0,0,'La prensa destaca la eficacia.']],2);
+ if(own===against)add('draw','¿El empate frente a '+rival+' le deja satisfecho?',[
+ ['El punto tiene valor, aunque queríamos más.',1,1,0,'Se aprecia el equilibrio.'],
+ ['Nos faltó resolver mejor los momentos decisivos.',0,1,0,'Se reconoce la autocrítica.'],
+ ['El esfuerzo fue bueno y debemos construir sobre ello.',2,0,0,'Se respalda al plantel.'],
+ ['Esperaba un rendimiento superior.',-1,1,0,'La exigencia genera debate.'],
+ ['Analizaremos el partido antes de sacar conclusiones.',0,0,0,'Se mantiene un tono prudente.']],2);
+ if(own<against)add('loss','¿Qué responsabilidad asume por la derrota?',[
+ ['La responsabilidad empieza conmigo.',1,1,1,'La autocrítica es bien recibida.'],
+ ['No señalaré individualmente a mis jugadores.',2,0,0,'El vestuario recibe protección.'],
+ ['Debemos elevar nuestro nivel de exigencia.',-1,1,0,'La hinchada debate el tono.'],
+ ['Revisaré mis decisiones tácticas con el cuerpo técnico.',1,1,0,'Se reconoce la voluntad de corregir.'],
+ ['No hay excusas: toca trabajar y responder en la cancha.',1,0,1,'Se destaca el compromiso.']],2);
+ const shots=home?f.shotsHome:f.shotsAway,oppShots=home?f.shotsAway:f.shotsHome;
+ if(Number.isFinite(shots)&&Number.isFinite(oppShots))add('shots','Su equipo registró '+shots+' remates frente a '+oppShots+' del rival. ¿Cómo lo interpreta?',[
+ ['Importa la calidad de las ocasiones, no solamente la cantidad.',1,1,0,'Se valora el análisis.'],
+ ['Debemos mejorar la toma de decisiones en el último tercio.',0,1,0,'La prensa destaca el enfoque ofensivo.'],
+ ['Buscaremos generar situaciones más claras.',1,0,0,'Se reconoce la intención de mejorar.'],
+ ['El contexto del marcador condicionó el desarrollo.',0,0,0,'Se introduce una lectura táctica.'],
+ ['Revisaremos los datos junto con el rendimiento colectivo.',0,1,1,'Se aprecia el enfoque técnico.']],3);
+ const possession=Number.isFinite(f.poss)?(home?f.poss:100-f.poss):null;
+ if(possession!==null)add('possession','Tuvieron '+possession+'% de posesión. ¿Era parte del plan?',[
+ ['La posesión debe servir para generar peligro.',1,1,0,'Se destaca el criterio táctico.'],
+ ['También se puede competir sin monopolizar el balón.',0,1,0,'La prensa reconoce una visión flexible.'],
+ ['Buscamos controlar espacios y momentos del juego.',1,0,1,'Se destaca el planteamiento.'],
+ ['Nos interesa ser más eficaces con cada recuperación.',1,0,0,'Se valora la intención.'],
+ ['La cifra por sí sola no explica el encuentro.',0,0,0,'El entrenador evita conclusiones simplistas.']],2);
+ add('defence','¿Qué evaluación hace del trabajo defensivo?',[
+ ['Debemos mantener mejor las distancias entre líneas.',0,1,0,'Se aprecia la lectura táctica.'],
+ ['Defender es responsabilidad de todo el equipo.',1,1,0,'Se destaca la responsabilidad colectiva.'],
+ ['La concentración en las transiciones será una prioridad.',1,0,0,'Se reconoce el enfoque técnico.'],
+ ['No señalaré a un defensor por una acción aislada.',2,0,0,'El vestuario recibe respaldo.'],
+ ['Revisaremos los movimientos antes de decidir ajustes.',0,0,1,'Se valora la preparación.']]);
+ add('changes','¿Quedó conforme con las decisiones tomadas desde el banco?',[
+ ['Intentamos responder a las necesidades del partido.',1,0,0,'Se reconoce la intención.'],
+ ['Hay decisiones que debemos revisar con más calma.',0,1,0,'Se destaca la autocrítica.'],
+ ['Confío en los futbolistas que ingresaron.',2,0,0,'Se respalda al plantel.'],
+ ['Cada cambio tuvo una finalidad táctica.',0,1,1,'Se valora la explicación.'],
+ ['El rendimiento colectivo es más importante que un cambio aislado.',1,0,0,'Se destaca la visión grupal.']]);
+ add('next','¿Qué trabajará el equipo antes del siguiente partido?',[
+ ['La recuperación física y la precisión en el juego.',1,1,0,'Se aprecia la planificación.'],
+ ['La coordinación entre las líneas del equipo.',0,1,0,'Se destaca el trabajo táctico.'],
+ ['La confianza del grupo será fundamental.',2,0,0,'Se reconoce el respaldo emocional.'],
+ ['Revisaremos el encuentro y ajustaremos las prioridades.',0,1,1,'Se valora el método.'],
+ ['Daremos oportunidades según el rendimiento en los entrenamientos.',1,0,0,'Se destaca la competencia interna.']]);
+ add('opponentpost','¿Qué impresión le dejó el planteamiento de '+rival+'?',[
+ ['Nos exigió y tuvimos que adaptarnos.',1,1,0,'Se destaca la capacidad de adaptación.'],
+ ['Su cuerpo técnico preparó bien el encuentro.',1,0,0,'Se reconoce al adversario.'],
+ ['Prefiero analizar nuestras decisiones antes que las ajenas.',0,1,0,'Se mantiene el enfoque propio.'],
+ ['Hubo momentos en los que logramos imponer nuestro juego.',1,0,1,'La prensa recoge la confianza.'],
+ ['Cada rival presenta desafíos distintos.',0,0,0,'Se evita una valoración precipitada.']]);
+ }
+ if(incident)add('incident','Hay un caso de vestuario '+(incident.status==='rumor'?'sin verificar':incident.status==='privado'?'relativo a una actividad privada':'confirmado por el club')+'. ¿Cómo lo abordará?',[
+ ['Lo trataremos internamente, respetando los hechos.',1,1,0,'Se valora la responsabilidad.'],
+ ['No alimentaré rumores ni especulaciones.',0,1,0,'Se respeta la reserva.'],
+ ['Escucharemos a las partes antes de tomar decisiones.',1,1,0,'Se aprecia la imparcialidad.'],
+ ['Las normas del club se aplican a todos por igual.',1,0,1,'Se destaca el mensaje institucional.'],
+ ['La prioridad es preservar el respeto y la convivencia.',1,0,0,'Se reconoce el enfoque colectivo.']],8);
+ if(conflict)add('conflict','Se ha registrado un conflicto en el vestuario. ¿Qué hará para resolverlo?',[
+ ['Dialogaré con las partes por separado.',1,1,0,'Se valora la mediación.'],
+ ['El respeto mutuo no es negociable.',1,1,1,'Se destaca el liderazgo.'],
+ ['No haré juicios públicos sobre asuntos internos.',0,1,0,'Se conserva la discreción.'],
+ ['Buscaremos una solución que proteja al equipo.',2,0,0,'Se aprecia la unidad.'],
+ ['Evaluaremos los hechos y actuaremos conforme a las normas.',1,1,0,'Se reconoce la prudencia.']],9);
+ const ranked=pool.map(x=>({...x,score:x.priority*9-(used.includes(x.topic)?35:0)+(E.hash(key(c,kind,f)+'-'+x.topic)>>>0)%19})).sort((a,b)=>b.score-a.score);
+ // Mandatory relevant incident/conflict, then an unused sporting question where possible.
+ const selected=[];const urgent=ranked.find(x=>x.priority>=8);
+ if(urgent)selected.push(urgent);
+ for(const x of ranked){if(selected.length>=2)break;if(!selected.some(y=>y.topic===x.topic))selected.push(x);}
+ return selected.map(({score,priority,...x})=>x);
+}
 function get(c,kind,f,create=false){if(!f||!['pre','post'].includes(kind)||![f.home,f.away].includes(c.clubId))return null;if(kind==='post'&&(!Number.isInteger(f.hg)||!Number.isInteger(f.ag)))return null;const state=init(c),id=key(c,kind,f);let x=state.entries.find(e=>e.id===id);if(!x&&create){x={id,kind,year:c.world.year,club:c.clubId,round:kind==='pre'?c.round+1:c.round,fixture:f.id||'',rival:name(f.home===c.clubId?f.away:f.home),questions:questions(c,kind,f),answers:[],done:false};state.entries.unshift(x);state.entries=state.entries.slice(0,160);}return x||null;}
 function answer(c,id,index){const x=init(c).entries.find(e=>e.id===id);if(!x||x.done||x.club!==c.clubId||x.year!==c.world.year||!Number.isInteger(index))return {ok:false,message:'Conferencia no disponible.'};const question=x.questions[x.answers.length],a=question?.options[index];if(!a)return {ok:false,message:'Respuesta no disponible.'};const coach=C.init(c),d=D.init(c);const before=[D.support(c),coach.confidence,coach.reputation];d.fans[c.clubId]=clamp(before[0]+a.fan,0,100);coach.confidence=clamp(before[1]+a.board,1,100);coach.reputation=clamp(before[2]+a.rep,1,95);x.answers.push({question:question.text,source:question.source,text:a.text,reaction:a.reaction,fan:d.fans[c.clubId]-before[0],board:coach.confidence-before[1],rep:coach.reputation-before[2]});x.done=x.answers.length===x.questions.length;if(x.done&&x.answers.some(a=>/caso de vestuario|conflicto|enfrentamiento con (?:el|otro) entrenador|disputa con (?:el|un) jugador/i.test(a.question||'')))R.add(c,'Declaraciones del entrenador ante '+x.rival,x.answers.map(y=>'«'+y.text+'» '+y.reaction).join(' '),'club',x.id+'-press');return {ok:true,message:x.done?'Conferencia finalizada. Declaraciones publicadas.':a.reaction};}
 root.ManagerConferences={init,get,answer};
@@ -3468,12 +3600,12 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       const rank=E.table(career).findIndex(t=>t.id===rivalId)+1;
       const place=rivalHome?'Jugamos en casa y queremos aprovecharlo.':'Sabemos que jugar de visita exige concentración.';
       const objective=rank>0&&rank<=4?'Queremos seguir compitiendo en los primeros puestos.':rank>=15?'Necesitamos sumar para mejorar nuestra situación.':'Buscamos sumar y mantener la regularidad.';
-      return place+' '+objective+' '+pick(['Respetamos al rival, pero confiamos en nuestro planteamiento.','Será importante ganar los duelos y aprovechar nuestras ocasiones.']);
+      return place+' '+objective+' '+pick(['Respetamos al rival, pero confiamos en nuestro planteamiento.','Será importante ganar los duelos y aprovechar nuestras ocasiones.','Queremos competir con inteligencia y mantener el equilibrio.','Hemos trabajado diferentes escenarios; el partido decidirá.','El orden colectivo será fundamental durante los noventa minutos.','La clave estará en gestionar los momentos de presión.']);
     }
     const gf=rivalHome?f.hg:f.ag,ga=rivalHome?f.ag:f.hg;
     if(!Number.isInteger(gf)||!Number.isInteger(ga))return '';
     const shots=rivalHome?f.shotsHome:f.shotsAway,other=rivalHome?f.shotsAway:f.shotsHome;
-    let statement=gf>ga?pick(['Contento con el resultado y la entrega de mis jugadores.','Conseguimos una victoria importante; el grupo respondió.']):gf===ga?pick(['Fue un encuentro disputado. Sumamos un punto y seguimos trabajando.','El empate refleja un partido complicado. Debemos mejorar en los detalles.']):pick(['Nos vamos decepcionados por el resultado. Debemos corregir nuestros errores.','El rival aprovechó mejor sus oportunidades. Toca analizar y reaccionar.']);
+    let statement=gf>ga?pick(['Contento con el resultado y la entrega de mis jugadores.','Conseguimos una victoria importante; el grupo respondió.','El equipo supo interpretar lo que pedía el encuentro.','Nos llevamos tres puntos gracias al esfuerzo colectivo.','Supimos mantener la concentración hasta el final.','La victoria recompensa el trabajo de esta semana.']):gf===ga?pick(['Fue un encuentro disputado. Sumamos un punto y seguimos trabajando.','El empate refleja un partido complicado. Debemos mejorar en los detalles.','Ninguno logró imponer su juego por completo.','Queríamos más, pero el rival también compitió bien.','Nos faltó precisión en momentos decisivos.','El punto suma; ahora toca analizar el rendimiento.']):pick(['Nos vamos decepcionados por el resultado. Debemos corregir nuestros errores.','El rival aprovechó mejor sus oportunidades. Toca analizar y reaccionar.','Asumo la responsabilidad y revisaré nuestras decisiones.','No alcanzamos el nivel que esperábamos.','El marcador nos obliga a trabajar con más exigencia.','Debemos recuperar la confianza y mejorar la ejecución.']);
     if(Number.isFinite(shots)&&Number.isFinite(other)){
       if(shots>other+2&&gf<=ga)statement+=' Generamos remates, pero nos faltó eficacia.';
       else if(shots<other-2&&gf>ga)statement+=' Supimos resistir la presión y ser eficaces.';
@@ -3496,7 +3628,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
   function conferencePanel(){
     const state=PC.init(career),fs=conferenceFixtures();
     const cards=['pre','post'].map(kind=>{const f=fs[kind];if(!f)return '';const x=PC.get(career,kind,f),label=kind==='pre'?'Previa del partido':'Después del partido',rival=team(f.home===career.clubId?f.away:f.home).name;
-      if(!x)return `<section class="pc-item"><h3>${label} · ${esc(rival)}</h3><p class="smalltext muted">Dos preguntas de la prensa deportiva peruana simulada. Participación opcional.</p>${rivalQuote(kind,f)}<button class="btn secondary small" data-pc-start="${kind}">🎙 Asistir a conferencia</button></section>`;
+      if(!x)return `<section class="pc-item"><h3>${label} · ${esc(rival)}</h3><p class="smalltext muted">Dos preguntas seleccionadas según el contexto de tu carrera. Participación opcional.</p>${rivalQuote(kind,f)}<button class="btn secondary small" data-pc-start="${kind}">🎙 Asistir a conferencia</button></section>`;
       const transcript=x.answers.map(a=>`<div class="pc-quote"><small>${esc(pressReference("conferencias",a.source||a.question))} · ${esc(a.question)}</small><p>«${esc(a.text)}»</p><div class="smalltext muted">${esc(a.reaction)} · Hinchas ${a.fan>0?'+':''}${a.fan} · Directiva ${a.board>0?'+':''}${a.board} · Reputación ${a.rep>0?'+':''}${a.rep}</div></div>`).join('');
       const q=x.questions[x.answers.length];return `<section class="pc-item"><h3>${label} · ${esc(rival)}</h3>${rivalQuote(kind,f)}${transcript}${x.done?'<span class="chip">PUBLICADA</span>':`<div class="pc-question"><span class="press-tag">PREGUNTA ${x.answers.length+1} / ${x.questions.length} · ${esc(pressReference("conferencias",q.source||q.question))}</span><h3>${esc(q.text)}</h3>${q.options.map((a,i)=>`<button class="btn secondary pc-answer" data-pc-answer="${i}" data-pc-id="${esc(x.id)}">${esc(a.text)}</button>`).join('')}</div>`}</section>`;
     }).join('');

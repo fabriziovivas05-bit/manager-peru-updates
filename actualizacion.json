@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14011,
-  "version": "1.4.3-r8",
-  "bytes": 13493181,
-  "sha256": "3b4163d91cd619e5e6aaada452de425891d8d7f6cedadf023b51ec1094a9aecc",
+  "build": 14012,
+  "version": "1.4.3-r9",
+  "bytes": 13503684,
+  "sha256": "f923221b18b775e51c420094df743611febcd0338406958f829f47493c2b69ba",
   "minShell": 1,
-  "notes": "Fuentes simuladas identificadas en prensa. Conferencias recientes sin duplicación; se conservan noticias de conflictos relevantes y se evitan informes rutinarios."
+  "notes": "Conferencias con preguntas contextuales, cinco opciones por pregunta, rotación de temas y declaraciones rivales variadas. Sin nuevos mensajes rutinarios."
 }
