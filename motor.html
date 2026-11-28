@@ -1154,7 +1154,7 @@
 <style>.pc-panel{margin:16px 0}.pc-item{border-top:1px solid #385748;padding:14px 0;overflow-wrap:anywhere}.pc-item h3{font-size:17px;margin:8px 0}.pc-quote{border-left:3px solid #8cae77;padding:10px 12px;margin:10px 0;background:rgba(128,172,110,.08)}.pc-quote p{margin:6px 0}.pc-question{padding-top:12px}.pc-answer{display:block;width:100%;text-align:left;white-space:normal;min-height:48px;line-height:1.45;margin:8px 0}.press-home [data-pc-open]{margin-top:8px}</style><style>.personality-panel{margin-top:17px}.personality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}.personality-player{border:1px solid #385748;border-radius:10px;background:#132b20;min-width:0}.personality-player summary{display:flex;justify-content:space-between;align-items:center;gap:9px;cursor:pointer;padding:12px;min-height:52px;list-style:none}.personality-player summary:after{content:'+';color:#a7cdb0}.personality-player[open] summary:after{content:'−'}.personality-player summary small{display:block;color:#a7bcb0;font-size:11px}.personality-label{font-size:11px;text-align:right;color:#a5dfad}.personality-traits{padding:0 12px 12px;display:grid;gap:9px}.personality-line{display:flex;justify-content:space-between;font-size:12px;gap:8px}.personality-track{height:5px;background:#294436;border-radius:8px;overflow:hidden;margin-top:4px}.personality-track span{display:block;height:100%;background:#83c991;border-radius:8px}</style>
 <style>
 .squad-sort{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.squad-sort label{flex:1;min-width:130px;font-size:12px;color:#c3d6c8}.squad-sort select{width:100%;margin-top:4px}.pitch-wrap{position:relative}.pitch-clock-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(4,20,12,.88);color:#fff;border:1px solid #a4ce9b;border-radius:7px;padding:5px 10px;font-weight:800;font-size:clamp(11px,2.8vw,16px);z-index:4;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}.sub-setup select{font-size:13px;max-width:100%}
-</style><meta name="mp-engine-build" content="14004">
+</style><meta name="mp-engine-build" content="14005">
 </head>
 <body>
   <div class="layout">
@@ -2453,7 +2453,7 @@ root.ManagerWorld={init,roster,available,optimal,aiConfig,simulateOthers,afterRo
    const collection=[...(d.active&&['club','player','accepted'].includes(d.active.stage)?[d.active]:[]),...Object.values(d.parked)];
    return collection.filter(x=>x&&x.buyer===c.clubId&&!pending(c,x.playerId));
  }
- function noteHistory(c,deal,outcome,msg){const d=state(c);d.history.unshift({year:c.world?.year||2026,round:c.round,player:deal.name,outcome,message:msg});d.history=d.history.slice(0,35);}
+ function noteHistory(c,deal,outcome,msg){const d=state(c);d.history.unshift({year:c.world?.year||2026,round:c.round,player:deal.name,playerId:deal.playerId,buyer:c.clubId,origin:deal.clubId,originName:deal.clubName,outcome,message:msg});d.history=d.history.slice(0,35);}
  function create(c,id){
    const d=state(c),item=info(c,id);
    if(!item)return {ok:false,message:'Este futbolista ya no está disponible.'};
@@ -3346,7 +3346,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       <div class="action-row"><button class="btn secondary small" data-tab="club">Revisar once</button><button class="btn secondary small" data-tab="informes">Abrir informes</button></div>
     </article>`;
   }
-  const REPORT_KINDS={club:['📬','Comunicado del club','inicio'],success:['🏆','Resultado del partido','historial'],warning:['⚠️','Aviso importante','club'],match:['⚽','Informe del partido','historial'],player:['⭐','Informe de jugador','estadisticas'],board:['🏛️','Directiva','carrera']};
+  const REPORT_KINDS={transfer:['🤝','Mercado de fichajes','mercado'],club:['📬','Comunicado del club','inicio'],success:['🏆','Resultado del partido','historial'],warning:['⚠️','Aviso importante','club'],match:['⚽','Informe del partido','historial'],player:['⭐','Informe de jugador','estadisticas'],board:['🏛️','Directiva','carrera']};
   function reportData(id){return R.init(career).messages.find(m=>m.id===id)||null;}
   function renderReports(){
     const r=R.init(career),unread=r.messages.filter(x=>!x.read).length;
@@ -3454,8 +3454,8 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       }
     }
     for(const [i,h] of (career.transferDesk?.history||[]).entries()){
-      if(h.year!==year||!['Fichado','Precontrato','Incorporado'].includes(h.outcome))continue;
-      add('f-'+i,'fichajes','Mercado Nacional',h.round,h.outcome==='Precontrato'?`${h.player} firma un precontrato`:`${h.player}, incorporación confirmada`,h.message||h.outcome);
+      if(Number(h.year)!==Number(year)||!['Fichado','Precontrato','Incorporado'].includes(h.outcome))continue;
+      add('f-'+i,'fichajes','Mercado Nacional',Number(h.round)||0,h.outcome==='Precontrato'?`${club} acuerda el precontrato de ${h.player}`:`OFICIAL: ${club} incorpora a ${h.player}`,(h.message||h.outcome)+(h.originName&&h.outcome!=='Precontrato'?' Procedencia: '+h.originName+'.':''),h.buyer||mine);
     }
     const f=currentFixture();
     if(f){const rival=f.home===mine?f.away:f.home;
@@ -3472,14 +3472,14 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     for(const x of PC.init(career).entries.filter(e=>e.year===year&&e.club===mine&&e.done)){
       add(x.id,'conferencias','Sala de prensa (ficción)',x.round,`${club}: declaraciones ante ${x.rival}`,x.answers.map(a=>`«${a.text}» ${a.reaction}`).join(' '));
     }
-    return stories.sort((a,b)=>b.round-a.round||Number(b.clubId===mine)-Number(a.clubId===mine));
+    return stories.sort((a,b)=>Number(a.kind==='previa')-Number(b.kind==='previa')||b.round-a.round||Number(b.kind==='fichajes')-Number(a.kind==='fichajes')||Number(b.clubId===mine)-Number(a.clubId===mine));
   }
   function renderPress(){
     const stories=pressStories(), filters=[['todo','Todo'],['previa','Previas'],['partidos','Partidos'],['liga','Liga'],['fichajes','Fichajes'],['hinchas','Hinchas'],['disciplina','Disciplina'],['conflictos','Conflictos'],['conferencias','Conferencias']];
     const selected=stories.filter(s=>pressFilter==='todo'||s.kind===pressFilter);
     return `<div class="overline">CENTRO DE PRENSA · ${career.world.year}</div><h1 class="heading">El fútbol también se vive fuera de la cancha.</h1><p class="subheading">Noticias, mercado y reacciones de la hinchada. Medios y cuentas ficticios; todo se genera desde tu partida, sin conexión a internet.</p><div class="press-tabs" aria-label="Filtrar prensa">${filters.map(([id,label])=>`<button class="seg ${pressFilter===id?'selected':''}" data-press-filter="${id}" aria-pressed="${pressFilter===id}">${label} (${id==='todo'?stories.length:stories.filter(s=>s.kind===id).length})</button>`).join('')}</div>${pressFilter==='disciplina'?disciplinePanel(true):''}${pressFilter==='conferencias'?conferencePanel():''}${pressFilter==='conflictos'?conflictPanel():''}<div class="press-grid">${selected.map(s=>`<article class="card press-card"><div class="press-meta"><span>${esc(s.source)}</span><span>${s.kind==='previa'?'Próxima fecha':'Fecha'} ${s.round}</span></div><div class="press-title">${shield(s.clubId,true)}<h3>${esc(s.title)}</h3></div><p>${esc(s.body)}</p><div class="press-tag">${s.kind==='hinchas'?'REACCIÓN SIMULADA':s.kind==='fichajes'?'CONFIRMADO EN LA PARTIDA':s.kind==='previa'?'PREVIA':'NOTICIA SIMULADA'}</div></article>`).join('')||'<div class="empty">Todavía no hay publicaciones de esta categoría. Juega fechas o confirma fichajes para generar noticias.</div>'}</div>`;
   }
-  function pressHome(){const s=pressStories().find(x=>x.kind==='partidos'&&x.clubId===career.clubId)||pressStories()[0];return `<article class="card press-home"><div class="card-header"><h3>📰 Centro de prensa</h3><button class="mini-link" data-tab="prensa">Ver prensa →</button></div>${s?`<strong>${esc(s.title)}</strong><p class="muted smalltext">${esc(s.body)}</p>`:'<p class="muted">Las noticias aparecerán al iniciar la temporada.</p>'}<button class="btn secondary small" data-tab="prensa">Leer noticias y reacciones</button><button class="btn secondary small" data-pc-open="1">🎙 Conferencias de prensa</button></article>`;}
+  function pressHome(){const stories=pressStories(),latest=stories.find(x=>x.kind==='fichajes'&&x.clubId===career.clubId&&x.round>=career.round-1);const s=latest||stories.find(x=>x.kind==='partidos'&&x.clubId===career.clubId)||stories[0];return `<article class="card press-home"><div class="card-header"><h3>📰 Centro de prensa</h3><button class="mini-link" data-tab="prensa">Ver prensa →</button></div>${s?`<strong>${esc(s.title)}</strong><p class="muted smalltext">${esc(s.body)}</p>`:'<p class="muted">Las noticias aparecerán al iniciar la temporada.</p>'}<button class="btn secondary small" data-tab="prensa">Leer noticias y reacciones</button><button class="btn secondary small" data-pc-open="1">🎙 Conferencias de prensa</button></article>`;}
 
   function renderHome(){const t=team(career.clubId), f=currentFixture(),opp=f?team(f.home===t.id?f.away:f.home):null;return `<div class="overline">TU CARRERA · ${phase(career.round).toUpperCase()}</div><h1 class="heading">El fútbol se dirige aquí.</h1><p class="subheading">Una nueva historia comienza en el fútbol peruano. Tus decisiones, tu club, tu temporada.</p><section class="hero"><div><div class="overline" style="color:#e2f2bf">${f?'PRÓXIMO ENCUENTRO · FECHA '+(career.round+1):'DEFINICIÓN DE TEMPORADA'}</div><h2>${f?`${t.name}<span style="color:#d0f199"> vs </span>${opp.name}`:'¡A por el título nacional!'}</h2><p>${f?(f.home===t.id?'Jugamos de local':'Jugamos de visita')+' · '+phase(career.round)+' · Partido 2D con desmarques diagonales, apoyos, defensa y pases al espacio':'Disputa la definición del título y continúa a una nueva temporada sin perder tu historial.'}</p>${buttonMatch()}</div>${shield(t.id)}</section>${statsHtml()}${moralePanel(true)}${D.pending(career).length?disciplinePanel():''}${X.pending(career).length?conflictPanel():''}${pressHome()}${renderPreview()}<div style="display:flex;justify-content:flex-end;margin:-5px 0 15px"><button class="btn secondary small" data-tab="estadisticas">▥ Ver estadísticas →</button> <button class="btn secondary small" data-tab="carrera">★ Mi carrera →</button> <button class="btn secondary small" data-tab="informes">📬 Informes (${R.init(career).messages.filter(m=>!m.read).length}) →</button></div><article class="card" style="margin-bottom:16px"><div class="card-header"><h3>💰 Dirección deportiva</h3><button class="mini-link" data-tab="mercado">Mercado de fichajes →</button></div><div class="finance-grid"><div class="finance-stat"><strong>${M.money(career.finance.balance)}</strong><small>Disponible para operar</small></div><div class="finance-stat"><strong>${career.squad.players.length} / 26</strong><small>Plantilla inscrita</small></div><div class="finance-stat"><strong>${M.money(career.squad.players.reduce((n,p)=>n+p.salary,0))}</strong><small>Salarios por jornada (simulados)</small></div><div class="finance-stat"><strong>${career.academy.length}</strong><small>Juveniles disponibles</small></div></div></article><div class="grid2"><article class="card"><div class="card-header"><h3>Tabla acumulada</h3><button class="mini-link" data-tab="liga">Ver clasificación →</button></div>${standingTable('acumulada',7)}</article><article class="card"><div class="card-header"><h3>Últimos partidos</h3><button class="mini-link" data-tab="historial">Ver todos →</button></div>${myResults().length?myResults().slice(-5).reverse().map(m=>resultsFormatted(m,true)).join(''):'<div class="empty">Todavía no hay resultados. ¡Disputa tu primera jornada!</div>'}<div style="margin-top:18px;color:var(--muted);font-size:11px">Táctica actual: <b style="color:var(--lime)">${career.tactic.toUpperCase()}</b> · <button data-tab="club" class="mini-link">Cambiar</button></div></article></div>${career.world?.notices?.length?`<article class="card" style="margin-top:16px"><h3>Boletín deportivo · Fecha ${career.round}</h3>${career.world.notices.slice(0,6).map(n=>`<div class="fixture-line"><span>${esc(team(n.club).name)} · ${esc(n.text)}</span></div>`).join('')}</article>`:''}${career.round===34?seasonEnd():''}`;}
   function playoffPanel(){
@@ -4626,7 +4626,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       showNegotiation();return;
     }
     if(b.dataset.action==='neg-finalize'&&career&&!matchRun){
-      const result=N.finalize(career);if(result.ok){save();modal.innerHTML='';render();}else showNegotiation();showToast(result.message);return;
+      const deal=N.state(career).active;const result=N.finalize(career);if(result.ok){const h=N.state(career).history[0];if(h&&['Fichado','Precontrato'].includes(h.outcome)){R.init(career);R.add(career,h.outcome==='Precontrato'?'Precontrato confirmado: '+h.player:'Fichaje oficial: '+h.player,h.message,'transfer',['transfer',career.world.year,career.round,deal?.playerId||h.player,h.outcome].join('-'));}save();modal.innerHTML='';render();}else showNegotiation();showToast(result.message);return;
     }
     if(['sell-player','renew-player','promote-youth'].includes(b.dataset.action) && !matchRun && career){
       const id=b.dataset.player;
@@ -4766,6 +4766,9 @@ try {cfg={...cfg,...JSON.parse(localStorage.getItem(configKey)||'{}')}}catch(e){
 cfg.volume=Math.max(0,Math.min(1,Number(cfg.volume)||0));
 function saveCfg(){try{localStorage.setItem(configKey,JSON.stringify(cfg))}catch(e){}}
 const audio=new Audio();audio.preload='metadata';
+let audioContext=null,gain=null,gainLevel=0,startedAt=0,pausedForMatch=false;
+function setLevel(v){gainLevel=Math.max(0,Math.min(1,v));if(gain){audio.volume=1;gain.gain.value=gainLevel;}else audio.volume=gainLevel;}
+function activateAudio(){try{if(!audioContext){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext=new C();const source=audioContext.createMediaElementSource(audio);gain=audioContext.createGain();gain.gain.value=gainLevel;source.connect(gain);gain.connect(audioContext.destination);}audioContext.resume().catch(()=>{});}catch(e){}}
 let db,files=new Map(),current=null,url=null,clipEnd=0,lastContext='',played=new Map(),rotation=0,loading=false,unlocked=false,manualPause=false,changing=false,seq=0,lastError='',lastMatch=false,first=true,contextSince=0;
 const opening=new Promise((resolve,reject)=>{
  const r=indexedDB.open('mp-personal-soundtrack-v1',1);
@@ -4777,7 +4780,7 @@ function store(mode,fn){return opening.then(d=>new Promise((resolve,reject)=>{co
 function inMatch(){try{return !!(window.ManagerAppTest&&window.ManagerAppTest.sim())}catch(e){return true}}
 function context(){
  const modal=document.querySelector('#modal-root .dialog h2');
- const nav=document.querySelector('[aria-current="page"],[role="tab"][aria-selected="true"],nav .active,.nav .active');
+ const nav=document.querySelector('[aria-current="page"],[role="tab"][aria-selected="true"],nav .active,.nav .active,[data-tab].active');
  const t=((modal?.textContent||'')+' '+(nav?.textContent||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  if(/\b(campeon(?:es|ato)?|titulo|celebracion|trofeo)\b/.test(t)&&/campeon|titulo|celebracion|trofeo/.test(modal?.textContent?.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()||''))return 'celebrate';
  if(/fichaj|negoci|contrat|agente|plantilla|finanza|entrenam/.test(t))return 'manage';
@@ -4785,8 +4788,9 @@ function context(){
  return 'menu';
 }
 function choose(ctx,manual=false){
- const order=ctx==='celebrate'?['contigo','battle','wayra','k']:ctx==='manage'?['k','wayra','battle','contigo']:ctx==='league'?['wayra','battle','k','contigo']:first?['battle','wayra','k','contigo']:['wayra','battle','k','contigo'];
- const available=order.filter(id=>files.has(id));
+ const order=first&&ctx!=='celebrate'?['battle','wayra','k']:ctx==='celebrate'?['contigo','battle']:ctx==='manage'?['k','wayra']:ctx==='league'?['wayra','battle']:first?['battle','wayra','k']:['battle','wayra','k'];
+ const preferred=order.filter(id=>files.has(id));
+ const available=preferred.length?preferred:tracks.filter(t=>files.has(t.id)).map(t=>t.id);
  if(!available.length)return null;
  if(!manual&&current&&available.length>1){
    if(ctx!==lastContext&&available[0]!==current.id)return tracks.find(x=>x.id===available[0]);
@@ -4802,17 +4806,18 @@ function render(){
  play.textContent=audio.paused?'▶ Reproducir':'Ⅱ Pausar';
  for(const t of tracks){const row=rows.get(t.id);if(row){row.info.textContent=files.has(t.id)?'Disponible sin internet':'Sin importar';row.remove.disabled=!files.has(t.id);row.listen.disabled=!files.has(t.id)}}
 }
-function fadeTo(target,ms,token){return new Promise(resolve=>{let start=performance.now(),from=audio.volume;function step(){if(token!==seq){resolve(false);return;}let p=Math.min(1,(performance.now()-start)/ms);audio.volume=Math.max(0,Math.min(1,from+(target-from)*p));if(p<1)requestAnimationFrame(step);else resolve(true)}step()})}
-function stop(){seq++;changing=false;audio.pause();audio.volume=0;render()}
+function fadeTo(target,ms,token){return new Promise(resolve=>{let start=performance.now(),from=gainLevel;function step(){if(token!==seq){resolve(false);return;}let p=Math.min(1,(performance.now()-start)/ms);setLevel(from+(target-from)*p);if(p<1)requestAnimationFrame(step);else resolve(true)}step()})}
+function stop(){seq++;changing=false;audio.pause();setLevel(0);render()}
+async function quietPause(ms=1400){if(audio.paused){stop();return;}const token=++seq;changing=true;if(await fadeTo(0,ms,token)&&token===seq){audio.pause();changing=false;render();}}
 async function start(t,ctx,force=false){
  if(!t||inMatch()||document.hidden||!cfg.enabled||(!unlocked&&!force))return;
  const file=files.get(t.id);if(!file)return;
  const token=++seq;changing=true;lastError='';
  try{
-  if(!audio.paused&&!(await fadeTo(0,650,token)))return;
+  if(!audio.paused&&!(await fadeTo(0,2600,token)))return;
   if(token!==seq)return;
   audio.pause();if(url)URL.revokeObjectURL(url);
-  url=URL.createObjectURL(file);audio.src=url;audio.volume=0;current=t;lastContext=ctx;first=false;render();
+  url=URL.createObjectURL(file);audio.src=url;setLevel(0);current=t;lastContext=ctx;first=false;startedAt=Date.now();render();
   // Request playback while a direct user gesture is still active, if available.
   const playback=audio.play().then(()=>true,()=>false);
   await new Promise((resolve,reject)=>{let timeout=setTimeout(()=>{clean();reject(new Error('No se pudo abrir el audio'))},5000);function clean(){clearTimeout(timeout);audio.removeEventListener('loadedmetadata',ok);audio.removeEventListener('error',bad)}function ok(){clean();resolve()}function bad(){clean();reject(new Error('Archivo de audio incompatible'))}if(audio.readyState>=1){ok();return}audio.addEventListener('loadedmetadata',ok);audio.addEventListener('error',bad);});
@@ -4827,25 +4832,26 @@ async function start(t,ctx,force=false){
   audio.currentTime=begin;
   if(!(await playback))await audio.play();
   if(token!==seq||inMatch()||document.hidden){audio.pause();return}
-  await fadeTo(cfg.volume,850,token);render();
+  await fadeTo(cfg.volume,2100,token);render();
  }catch(e){if(token===seq){audio.pause();lastError='Pulsa Reproducir para activar el audio o revisa el archivo.';render()}}
  finally{if(token===seq)changing=false;}
 }
 function next(ctx=context()){if(changing||manualPause||!cfg.enabled||!unlocked||inMatch()||document.hidden)return;start(choose(ctx),ctx)}
 audio.addEventListener('ended',()=>next());
-audio.addEventListener('timeupdate',()=>{if(!changing&&!audio.paused&&clipEnd>0&&audio.currentTime>=clipEnd-0.9)next()});
+audio.addEventListener('timeupdate',()=>{if(!changing&&!audio.paused&&clipEnd>0&&audio.currentTime>=clipEnd-3.4)next()});
 audio.addEventListener('pause',render);
 audio.addEventListener('play',render);
 function tick(){
  const match=inMatch();
  if(button)button.hidden=match;
- if(match||document.hidden||!cfg.enabled){if(!audio.paused||changing)stop();if(match&&panel)panel.hidden=true;lastMatch=match;return;}
- if(lastMatch){lastMatch=false;if(!manualPause&&unlocked)next(context());return}
+ if(document.hidden){if(!audio.paused||changing)stop();return;}
+ if(match||!cfg.enabled){if(match&&panel)panel.hidden=true;if(match&&!lastMatch){lastMatch=true;pausedForMatch=!audio.paused;if(!audio.paused)quietPause();else if(changing)stop();}else if(!cfg.enabled&&!audio.paused&&!changing)quietPause();return;}
+ if(lastMatch){lastMatch=false;if(!manualPause&&unlocked&&!changing){if(pausedForMatch&&current&&audio.currentTime<clipEnd-4){audio.play().then(()=>{const t=++seq;changing=true;fadeTo(cfg.volume,1800,t).then(()=>{if(t===seq)changing=false;render()})}).catch(()=>next(context()));}else next(context());}return}
  const c=context();
  if(c!==observed){observed=c;contextSince=Date.now()}
  if(!changing&&!manualPause&&unlocked&&files.size&&audio.paused&&!lastError)next(c);
- else if(c!==lastContext&&Date.now()-contextSince>1800&&!changing&&!manualPause&&unlocked&&!audio.paused){
-  const target=choose(c);if(target&&target.id!==current?.id&&(c==='manage'||c==='celebrate'||c==='league'))start(target,c);else lastContext=c;
+ else if(c!==lastContext&&Date.now()-contextSince>12000&&Date.now()-startedAt>55000&&!changing&&!manualPause&&unlocked&&!audio.paused){
+  const target=choose(c);if(c==='celebrate'&&target&&target.id!==current?.id)start(target,c);else lastContext=c;
  }
 }
 let observed='',panel,button,now,status,play,rows=new Map();
@@ -4886,13 +4892,13 @@ function buildUI(){
  const top=node('div','','mps-row');top.append(node('div','Música personal','mps-title'),control('Cerrar',()=>panel.hidden=true));box.append(top);
  now=node('div');status=node('div','','mps-info');box.append(now,status);
  const buttons=node('div','','mps-row');
- play=control('▶ Reproducir',()=>{unlocked=true;lastError='';if(!audio.paused){manualPause=true;stop();return}manualPause=false;if(!cfg.enabled){cfg.enabled=true;enabled.checked=true;saveCfg()}start(current||choose(context()),context(),true)});
+ play=control('▶ Reproducir',()=>{unlocked=true;lastError='';if(!audio.paused){manualPause=true;quietPause();return}manualPause=false;if(!cfg.enabled){cfg.enabled=true;enabled.checked=true;saveCfg()}start(current||choose(context()),context(),true)});
  buttons.append(play,control('Siguiente',()=>{unlocked=true;manualPause=false;lastError='';next()}));box.append(buttons);
- const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=cfg.enabled;enabled.onchange=()=>{cfg.enabled=enabled.checked;saveCfg();if(!cfg.enabled)stop();else{unlocked=true;manualPause=false;lastError='';next()}};
+ const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=cfg.enabled;enabled.onchange=()=>{cfg.enabled=enabled.checked;saveCfg();if(!cfg.enabled)quietPause();else{unlocked=true;manualPause=false;lastError='';next()}};
  const full=document.createElement('input');full.type='checkbox';full.checked=cfg.full;full.onchange=()=>{cfg.full=full.checked;saveCfg()};
  const label=(input,text)=>{const l=node('label');l.append(input,document.createTextNode(' '+text));return l};
  const options=node('div','','mps-row');options.append(label(enabled,'Activar música'),label(full,'Canciones completas (siguiente pista)'));box.append(options);
- const vol=document.createElement('input');vol.type='range';vol.min=0;vol.max=100;vol.value=Math.round(cfg.volume*100);vol.setAttribute('aria-label','Volumen');vol.oninput=()=>{cfg.volume=Number(vol.value)/100;saveCfg();if(!changing&&!audio.paused)audio.volume=cfg.volume};
+ const vol=document.createElement('input');vol.type='range';vol.min=0;vol.max=100;vol.value=Math.round(cfg.volume*100);vol.setAttribute('aria-label','Volumen');vol.oninput=()=>{cfg.volume=Number(vol.value)/100;saveCfg();if(!changing&&!audio.paused)setLevel(cfg.volume)};
  box.append(node('div','Volumen','mps-info'),vol,node('p','Carga tu banda sonora completa en un solo paso. Los audios quedan únicamente en este teléfono.','mps-info'));
  const pack=document.createElement('input');pack.type='file';pack.hidden=true;
  pack.onchange=()=>{const f=pack.files?.[0];pack.value='';if(f)importPack(f).then(()=>{enabled.checked=cfg.enabled;render()})};
@@ -4913,10 +4919,10 @@ async function init(){
  catch(e){lastError='No se pudo abrir el almacenamiento de música.'}
  render();
  document.addEventListener('visibilitychange',tick);
- document.addEventListener('pointerdown',()=>{if(!unlocked&&files.size&&!inMatch()&&!panel.hidden)return;if(!unlocked&&files.size&&!inMatch()&&cfg.enabled){unlocked=true;manualPause=false;lastError='';next()}},{capture:true,passive:true});
+ document.addEventListener('pointerdown',()=>{activateAudio();if(!unlocked&&files.size&&!inMatch()&&!panel.hidden)return;if(!unlocked&&files.size&&!inMatch()&&cfg.enabled){unlocked=true;manualPause=false;lastError='';next()}},{capture:true,passive:true});
  setInterval(tick,500);
 }
-window.MP_SOUNDTRACK={version:2};
+window.MP_SOUNDTRACK={version:3};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 
