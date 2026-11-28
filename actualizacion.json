@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14008,
-  "version": "1.4.3-r5",
-  "bytes": 13481896,
-  "sha256": "0ec00278e722444f1c3f7282f216311f31a28c7b28469f717c185fe4ce799656",
+  "build": 14009,
+  "version": "1.4.3-r6",
+  "bytes": 13485495,
+  "sha256": "441a338af00cc3b7848dd750d0f0f0462f540c4cf13ea890a8c930587d3f365c",
   "minShell": 1,
-  "notes": "Nueva sección Farándula con referencias a Magaly TV La Firme, Amor y Fuego, América Hoy, América Espectáculos y Trome. Contenido generado por la partida."
+  "notes": "Circulación 2D mejorada cerca de ambas porterías; declaraciones del entrenador rival según localía y resultado, dentro de la conferencia."
 }
