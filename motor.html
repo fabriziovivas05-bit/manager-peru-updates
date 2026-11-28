@@ -1154,7 +1154,7 @@
 <style>.pc-panel{margin:16px 0}.pc-item{border-top:1px solid #385748;padding:14px 0;overflow-wrap:anywhere}.pc-item h3{font-size:17px;margin:8px 0}.pc-quote{border-left:3px solid #8cae77;padding:10px 12px;margin:10px 0;background:rgba(128,172,110,.08)}.pc-quote p{margin:6px 0}.pc-question{padding-top:12px}.pc-answer{display:block;width:100%;text-align:left;white-space:normal;min-height:48px;line-height:1.45;margin:8px 0}.press-home [data-pc-open]{margin-top:8px}</style><style>.personality-panel{margin-top:17px}.personality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}.personality-player{border:1px solid #385748;border-radius:10px;background:#132b20;min-width:0}.personality-player summary{display:flex;justify-content:space-between;align-items:center;gap:9px;cursor:pointer;padding:12px;min-height:52px;list-style:none}.personality-player summary:after{content:'+';color:#a7cdb0}.personality-player[open] summary:after{content:'−'}.personality-player summary small{display:block;color:#a7bcb0;font-size:11px}.personality-label{font-size:11px;text-align:right;color:#a5dfad}.personality-traits{padding:0 12px 12px;display:grid;gap:9px}.personality-line{display:flex;justify-content:space-between;font-size:12px;gap:8px}.personality-track{height:5px;background:#294436;border-radius:8px;overflow:hidden;margin-top:4px}.personality-track span{display:block;height:100%;background:#83c991;border-radius:8px}</style>
 <style>
 .squad-sort{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.squad-sort label{flex:1;min-width:130px;font-size:12px;color:#c3d6c8}.squad-sort select{width:100%;margin-top:4px}.pitch-wrap{position:relative}.pitch-clock-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(4,20,12,.88);color:#fff;border:1px solid #a4ce9b;border-radius:7px;padding:5px 10px;font-weight:800;font-size:clamp(11px,2.8vw,16px);z-index:4;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}.sub-setup select{font-size:13px;max-width:100%}
-</style><meta name="mp-engine-build" content="14003">
+</style><meta name="mp-engine-build" content="14004">
 </head>
 <body>
   <div class="layout">
@@ -4851,6 +4851,33 @@ function tick(){
 let observed='',panel,button,now,status,play,rows=new Map();
 function node(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
 function control(text,fn){const b=node('button',text,'mps-btn');b.type='button';b.addEventListener('click',fn);return b}
+async function importPack(f){
+ if(!f||loading)return;
+ loading=true;lastError='Preparando las cuatro canciones…';render();
+ try{
+  if(f.size<12||f.size>120*1024*1024)throw Error('Tamaño de paquete inválido');
+  const prefix=await f.slice(0,12).arrayBuffer();
+  if(new TextDecoder().decode(prefix.slice(0,8))!=='MPMUSIC1')throw Error('No es un paquete Mánager Perú');
+  const len=new DataView(prefix).getUint32(8);
+  if(len<2||len>16384||12+len>f.size)throw Error('Cabecera inválida');
+  const meta=JSON.parse(await f.slice(12,12+len).text());
+  if(meta.version!==1||!Array.isArray(meta.tracks)||meta.tracks.length!==tracks.length)throw Error('Paquete incompatible');
+  let offset=12+len;const pending=new Map();
+  for(const t of meta.tracks){
+   if(!tracks.some(x=>x.id===t.id)||pending.has(t.id)||!Number.isSafeInteger(t.bytes)||t.bytes<1000||t.bytes>30*1024*1024||offset+t.bytes>f.size||t.type!=='audio/mpeg')throw Error('Pista inválida');
+   const blob=new Blob([await f.slice(offset,offset+t.bytes).arrayBuffer()],{type:'audio/mpeg'});
+   pending.set(t.id,blob);offset+=t.bytes;
+  }
+  if(offset!==f.size||pending.size!==tracks.length)throw Error('Paquete incompleto');
+  const d=await opening;
+  await new Promise((resolve,reject)=>{const tx=d.transaction('tracks','readwrite');const st=tx.objectStore('tracks');for(const [id,blob] of pending)st.put(blob,id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Importación cancelada'));});
+  stop();current=null;first=true;played.clear();manualPause=false;lastError='';
+  if(url){URL.revokeObjectURL(url);url=null;}audio.removeAttribute('src');audio.load();
+  for(const [id,blob] of pending)files.set(id,blob);
+  cfg.enabled=true;saveCfg();
+ }catch(e){lastError='No se pudo cargar el paquete: '+(e.message||'error de almacenamiento');}
+ finally{loading=false;render();}
+}
 function buildUI(){
  const style=node('style');style.textContent='.mps-fab{position:fixed;left:9px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:9000;border:1px solid #71bc98;border-radius:50%;width:40px;height:40px;color:#eafff1;background:#17382c;font-size:22px;box-shadow:0 2px 10px #0008}.mps-panel{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#000a;padding:12px;font:14px system-ui;color:#eafff1}.mps-panel[hidden],.mps-fab[hidden]{display:none!important}.mps-box{background:#10251e;border:1px solid #355e4a;border-radius:16px;width:min(100%,460px);max-height:90%;overflow:auto;padding:14px;box-sizing:border-box}.mps-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid #355e4a}.mps-btn{background:#1e4937;color:#eafff1;border:1px solid #507965;border-radius:8px;padding:8px;font:inherit;cursor:pointer}.mps-btn:disabled{opacity:.45}.mps-info{font-size:12px;color:#a7c4b4}.mps-title{font-size:18px;font-weight:bold}.mps-box input[type=range]{width:100%}';document.head.append(style);
  button=control('♪',()=>{if(!inMatch()){panel.hidden=false;render()}});button.className='mps-fab';button.title='Música del juego';button.setAttribute('aria-label','Música del juego');
@@ -4866,7 +4893,10 @@ function buildUI(){
  const label=(input,text)=>{const l=node('label');l.append(input,document.createTextNode(' '+text));return l};
  const options=node('div','','mps-row');options.append(label(enabled,'Activar música'),label(full,'Canciones completas (siguiente pista)'));box.append(options);
  const vol=document.createElement('input');vol.type='range';vol.min=0;vol.max=100;vol.value=Math.round(cfg.volume*100);vol.setAttribute('aria-label','Volumen');vol.oninput=()=>{cfg.volume=Number(vol.value)/100;saveCfg();if(!changing&&!audio.paused)audio.volume=cfg.volume};
- box.append(node('div','Volumen','mps-info'),vol,node('p','Importa una canción por cada título. Los archivos quedan únicamente en este teléfono.','mps-info'));
+ box.append(node('div','Volumen','mps-info'),vol,node('p','Carga tu banda sonora completa en un solo paso. Los audios quedan únicamente en este teléfono.','mps-info'));
+ const pack=document.createElement('input');pack.type='file';pack.hidden=true;
+ pack.onchange=()=>{const f=pack.files?.[0];pack.value='';if(f)importPack(f).then(()=>{enabled.checked=cfg.enabled;render()})};
+ box.append(control('Cargar mis 4 canciones',()=>pack.click()),pack);
  for(const t of tracks){
   const row=node('div','','mps-row'),left=node('div');left.style.flex='1 1 130px';const info=node('div','','mps-info');left.append(node('div',t.name+' — '+t.artist),info);
   const input=document.createElement('input');input.type='file';input.accept='audio/*,.mp3,.m4a,.ogg,.wav';input.hidden=true;
@@ -4886,7 +4916,7 @@ async function init(){
  document.addEventListener('pointerdown',()=>{if(!unlocked&&files.size&&!inMatch()&&!panel.hidden)return;if(!unlocked&&files.size&&!inMatch()&&cfg.enabled){unlocked=true;manualPause=false;lastError='';next()}},{capture:true,passive:true});
  setInterval(tick,500);
 }
-window.MP_SOUNDTRACK={version:1};
+window.MP_SOUNDTRACK={version:2};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 

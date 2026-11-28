@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14003,
-  "version": "1.4.2-r1",
-  "bytes": 13471312,
-  "sha256": "d20438de9cac40d6927379c8c472e10f75d8ab5815237bd2a7ff83ffcfad6374",
+  "build": 14004,
+  "version": "1.4.3-r1",
+  "bytes": 13473472,
+  "sha256": "ae96f5c321961f15594bfbe6319b951891e8488c3c5b322b28c26cf34d5d2d87",
   "minShell": 1,
-  "notes": "Música personal: importa tus MP3, elige fragmentos o canciones completas y ajusta el volumen. La música se silencia durante los partidos. No se incluyen canciones protegidas."
+  "notes": "Carga de la banda sonora personal con un solo archivo. Los audios no se publican; se conservan localmente en tu dispositivo."
 }
