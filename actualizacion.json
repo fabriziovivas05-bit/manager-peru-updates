@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14010,
-  "version": "1.4.3-r7",
-  "bytes": 13492644,
-  "sha256": "f819e56f22b121aff0a272e22ebba07685d51432acb0563cd69a39dcbeb2b28d",
+  "build": 14011,
+  "version": "1.4.3-r8",
+  "bytes": 13493181,
+  "sha256": "3b4163d91cd619e5e6aaada452de425891d8d7f6cedadf023b51ec1094a9aecc",
   "minShell": 1,
-  "notes": "Perfiles de jugadores con atributos, contratos, historial de fichajes y salarios registrados, estadísticas y valores propios del juego. Música completa por defecto, fundidos más largos y sin interrupciones por navegación."
+  "notes": "Fuentes simuladas identificadas en prensa. Conferencias recientes sin duplicación; se conservan noticias de conflictos relevantes y se evitan informes rutinarios."
 }
