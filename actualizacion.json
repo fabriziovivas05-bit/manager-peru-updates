@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14005,
-  "version": "1.4.3-r2",
-  "bytes": 13475592,
-  "sha256": "2d68d5e73c8e1dedf575f61b7881ab0cb2d3d10b17c30f10f7cb04019c431b58",
+  "build": 14006,
+  "version": "1.4.3-r3",
+  "bytes": 13480244,
+  "sha256": "1e98930644ae38ce46fdd8f88986e3f6b10b8c745cd30f3846516952da10acfd",
   "minShell": 1,
-  "notes": "Fichajes destacados en prensa y nuevo informe al confirmar. Música más estable, fundidos largos y pausa suave durante los partidos."
+  "notes": "Continuidad musical al minimizar. Fichas de partidos con sede, localía, competición e historial de enfrentamientos."
 }
