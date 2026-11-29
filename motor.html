@@ -1154,7 +1154,7 @@
 <style>.pc-panel{margin:16px 0}.pc-item{border-top:1px solid #385748;padding:14px 0;overflow-wrap:anywhere}.pc-item h3{font-size:17px;margin:8px 0}.pc-quote{border-left:3px solid #8cae77;padding:10px 12px;margin:10px 0;background:rgba(128,172,110,.08)}.pc-quote p{margin:6px 0}.pc-question{padding-top:12px}.pc-answer{display:block;width:100%;text-align:left;white-space:normal;min-height:48px;line-height:1.45;margin:8px 0}.press-home [data-pc-open]{margin-top:8px}</style><style>.personality-panel{margin-top:17px}.personality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}.personality-player{border:1px solid #385748;border-radius:10px;background:#132b20;min-width:0}.personality-player summary{display:flex;justify-content:space-between;align-items:center;gap:9px;cursor:pointer;padding:12px;min-height:52px;list-style:none}.personality-player summary:after{content:'+';color:#a7cdb0}.personality-player[open] summary:after{content:'−'}.personality-player summary small{display:block;color:#a7bcb0;font-size:11px}.personality-label{font-size:11px;text-align:right;color:#a5dfad}.personality-traits{padding:0 12px 12px;display:grid;gap:9px}.personality-line{display:flex;justify-content:space-between;font-size:12px;gap:8px}.personality-track{height:5px;background:#294436;border-radius:8px;overflow:hidden;margin-top:4px}.personality-track span{display:block;height:100%;background:#83c991;border-radius:8px}</style>
 <style>
 .squad-sort{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.squad-sort label{flex:1;min-width:130px;font-size:12px;color:#c3d6c8}.squad-sort select{width:100%;margin-top:4px}.pitch-wrap{position:relative}.pitch-clock-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(4,20,12,.88);color:#fff;border:1px solid #a4ce9b;border-radius:7px;padding:5px 10px;font-weight:800;font-size:clamp(11px,2.8vw,16px);z-index:4;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}.sub-setup select{font-size:13px;max-width:100%}
-</style><meta name="mp-engine-build" content="14021">
+</style><meta name="mp-engine-build" content="14022">
 </head>
 <body>
   <div class="layout">
@@ -4630,7 +4630,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       <div class="dialog-top"><div><div class="overline">${postseason?esc(fixture.stage+" · "+(fixture.legIndex===0?"IDA":"VUELTA")):"FECHA "+(career.round+1)+" · "+phase(career.round).toUpperCase()}</div><h2>Partido 2D en vivo</h2></div><div class="match-heading-actions"><button type="button" class="gear-button" id="match-gear" data-action="open-match-settings" aria-haspopup="dialog" aria-controls="match-settings-backdrop" aria-label="Abrir configuración del partido" title="Configuración del partido">⚙</button></div></div>
       <div class="broadcast-top"><span class="live-indicator">TRANSMISIÓN 2D · EN VIVO</span><span id="broadcast-phase">PRIMER TIEMPO</span></div>
       <div class="match-top"><div class="match-team">${shield(h.id,true)} ${h.name}</div><div class="match-score"><span id="match-h">0</span> : <span id="match-a">0</span></div><div class="match-team">${a.name} ${shield(a.id,true)}</div></div>
-      ${fixtureInfo(fixture,true)}<div id="mp-goal-commentary" hidden style="margin:8px 0;padding:12px;background:#163d2c;border:1px solid #bde68e;border-radius:12px;text-align:center;color:#fff" role="status"></div><div class="pitch-wrap" id="pitch-wrap" ${matchRun.prefs.display==='commentary'?'hidden':''}><canvas id="pitch" width="800" height="480" aria-label="Partido 2D con 22 jugadores, recorridos curvos, movimientos laterales, remates y repeticiones"></canvas><button class="mp-exit-fullscreen" data-action="fullscreen" type="button" aria-label="Salir de pantalla completa">✕ Salir</button><div class="pitch-clock-hud" id="pitch-clock-hud">00:00 · 0 – 0</div><div id="mp-goal-banner" hidden role="status" style="display:none;position:absolute;left:5%;right:5%;top:22%;z-index:5;text-align:center;padding:12px 8px;border:2px solid #bde68e;border-radius:13px;background:#0b251def;color:#fff;pointer-events:none;box-shadow:0 5px 25px #0008"></div><button type="button" id="mp-skip-pitch" data-action="skip-replay" hidden style="display:none;position:absolute;right:9px;bottom:12px;z-index:8;background:#183d30;color:white;border:1px solid #bde68e;border-radius:8px;padding:9px 12px;font-weight:bold">Saltar repetición ⏭</button><div class="match-paused-overlay" id="match-paused-overlay" hidden><span>⏸ PARTIDO EN PAUSA</span></div></div>
+      ${fixtureInfo(fixture,true)}<div id="mp-goal-commentary" hidden style="margin:8px 0;padding:12px;background:#163d2c;border:1px solid #bde68e;border-radius:12px;text-align:center;color:#fff" role="status"></div><div class="pitch-wrap" id="pitch-wrap" ${matchRun.prefs.display==='commentary'?'hidden':''}><canvas id="pitch" width="800" height="540" aria-label="Partido 2D con 22 jugadores, recorridos curvos, movimientos laterales, remates y repeticiones"></canvas><button class="mp-exit-fullscreen" data-action="fullscreen" type="button" aria-label="Salir de pantalla completa">✕ Salir</button><div class="pitch-clock-hud" id="pitch-clock-hud">00:00 · 0 – 0</div><div id="mp-goal-banner" hidden role="status" style="display:none;position:absolute;left:5%;right:5%;top:22%;z-index:5;text-align:center;padding:12px 8px;border:2px solid #bde68e;border-radius:13px;background:#0b251def;color:#fff;pointer-events:none;box-shadow:0 5px 25px #0008"></div><button type="button" id="mp-skip-pitch" data-action="skip-replay" hidden style="display:none;position:absolute;right:9px;bottom:12px;z-index:8;background:#183d30;color:white;border:1px solid #bde68e;border-radius:8px;padding:9px 12px;font-weight:bold">Saltar repetición ⏭</button><div class="match-paused-overlay" id="match-paused-overlay" hidden><span>⏸ PARTIDO EN PAUSA</span></div></div>
       <div class="commentary-only-view" id="commentary-only-view" ${matchRun.prefs.display==='pitch'?'hidden':''}><b>🎙 Solo comentarios</b><p>El partido continúa calculándose en directo. Sigue los acontecimientos en el relato y la cronología.</p></div>
       <div class="pitch-overlay" id="pitch-overlay" ${matchRun.prefs.display==='commentary'?'hidden':''}><span id="replay-flag" class="replay-flag" hidden>↶ REPETICIÓN DEL GOL</span><span id="pitch-tip">${S.FORMATIONS[career.squad.formation].name} · tu once elegido</span><button type="button" class="mini-button" data-action="fullscreen">⤢ Ampliar cancha</button></div>
       <div class="live-quickstats" id="quick-stats" ${matchRun.prefs.stats?'':'hidden'}><div><b id="match-stamina">100%</b><small>Condición de tu once</small></div><div><b id="match-subcount">0 / 5</b><small>Cambios utilizados</small></div><div><b id="match-passes">0 – 0</b><small>Pases completados</small></div></div>
@@ -4931,6 +4931,72 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       m.lastPaint=0;
     }
   });
+  // Cached 2D perimeter. Decorative only: never alters the match model.
+  function stadiumPerimeter(m,W,H,L,T,CW,CH){
+    const home=team(m.sim.home.id),away=team(m.sim.away.id);
+    const key=[W,H,L,T,CW,CH,home.id,away.id,m.sim.fixture?.id||m.fixture?.id||'',career.world.year].join('|');
+    if(m.mpStadium?.key===key)return m.mpStadium.canvas;
+    const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+    const c=canvas.getContext('2d');if(!c)return null;
+    const seed=E.hash(key)>>>0;
+    let rng=seed||1;const random=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
+    const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#26362f');bg.addColorStop(.5,'#16291e');bg.addColorStop(1,'#12251c');c.fillStyle=bg;c.fillRect(0,0,W,H);
+    const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+    const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
+    const palette=[home.color||'#b9c7ad','#d4d9c4','#35473d','#9aab8f','#6c8274','#43594c'];
+    // Four grandstand sections, separated by stairways and railings.
+    const rows=3+(seed%2);
+    for(const bottom of [false,true]){
+      const y0=bottom?H-18-rows*5:10;
+      for(let row=0;row<rows;row++){
+        const y=y0+row*5;
+        rect(L,y,CW,5,row%2?'#506257':'#394e42');
+        for(let section=0;section<4;section++){
+          const start=L+section*CW/4+6,end=L+(section+1)*CW/4-5;
+          for(let x=start;x<end;x+=6){
+            if(random()<.22)continue;
+            const color=palette[Math.floor(random()*palette.length)];
+            rect(x,y+1,3.4,3.4,color);dot(x+1.7,y+.6,1.15,'#b9aa8f');
+          }
+        }
+        for(let section=1;section<4;section++)rect(L+section*CW/4-2,y,4,5,'#88938a');
+      }
+      rect(L,y0+rows*5,CW,2,'#b1c0b5');
+    }
+    // Partial canopy above a section of the far grandstand, outside the pitch.
+    const roofStart=L+CW*(.07+(seed%3)*.1),roofWidth=CW*(.36+(seed%3)*.05);
+    rect(roofStart+4,7,roofWidth,13,'rgba(0,0,0,.30)');
+    const roof=c.createLinearGradient(0,0,0,15);roof.addColorStop(0,'#a9b6ad');roof.addColorStop(1,'#546c65');
+    rect(roofStart,2,roofWidth,10,roof);
+    for(let x=roofStart+10;x<roofStart+roofWidth;x+=31)rect(x,3,1,8,'#82958b');
+    rect(roofStart,12,roofWidth,2,'#d5dfd7');
+    // Side walls remain away from the goals.
+    for(const x of [3,W-17])for(const y of [T+12,T+CH-84]){
+      rect(x,y,14,72,'#465b50');for(let i=0;i<8;i++)rect(x+2,y+i*9+2,10,2,'#75897b');
+    }
+    const ads=['MÁNAGER PERÚ','LIGA 1 · SIMULACIÓN','RUTA ANDINA','ENERGÍA FC','DEPORTE PERÚ','VAMOS '+home.id,home.city||'FÚTBOL PERUANO'];
+    const colors=['#184c37','#24476a','#6b402c','#514163','#344c2a','#324a4c'];
+    c.font='bold 9px sans-serif';c.textAlign='center';c.textBaseline='middle';
+    const bw=CW/7;
+    for(const yy of [T-14,T+CH+5])for(let i=0;i<7;i++){
+      const j=(seed+i+(yy>T?3:0))%ads.length;
+      rect(L+i*bw+1,yy,bw-2,9,colors[(seed+i)%colors.length]);
+      c.fillStyle='#eaf6e7';c.fillText(ads[j],L+(i+.5)*bw,yy+4.5,bw-5);
+    }
+    // Technical areas and two separate dugouts, facing the same touchline.
+    for(const [side,club] of [[0,home],[1,away]]){
+      const x=L+CW*(side===0?.22:.58),y=T+CH+17,bwidth=CW*.20;
+      c.strokeStyle='#b3c5b7';c.lineWidth=.8;c.setLineDash([3,3]);c.strokeRect(x-4,y,bwidth+8,19);c.setLineDash([]);
+      rect(x,y+10,bwidth,18,'#263a35');rect(x,y+10,bwidth,3,'#80978f');
+      rect(x+2,y+26,bwidth-4,2,'#a5b9ac');
+      for(let i=0;i<5;i++){const px=x+15+i*(bwidth-30)/4;rect(px-3,y+18,6,7,club.color||'#b5c5a8');dot(px,y+16,2.1,'#c3a88d');}
+      const coachX=x+bwidth/2,coachY=y+4;
+      dot(coachX,coachY,2.1,'#d5bba2');rect(coachX-2.6,coachY+2,5.2,7,'#192126');rect(coachX-3,coachY+9,2.4,4,'#172023');rect(coachX+.6,coachY+9,2.4,4,'#172023');
+      c.font='bold 8px sans-serif';c.fillStyle='#e3ece1';c.fillText(side===0?'LOCAL':'VISITANTE',x+bwidth/2,y+34);
+    }
+    m.mpStadium={key,canvas};return canvas;
+  }
+
   function paintPitch(progress=1){
     const m=matchRun;
     if(!m)return;
@@ -4938,7 +5004,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     if(!canvas)return;
     const ctx=m.ctx||(m.ctx=canvas.getContext('2d'));
     if(!ctx)return;
-    const W=800,H=480,L=27,T=35,CW=746,CH=410;
+    const W=800,H=540,L=27,T=65,CW=746,CH=410;
     const X=v=>L+CW*v/100,Y=v=>T+CH*v/64;
     const lerp=(a,b,k)=>a+(b-a)*k;
     // Interpolación continua: no aplicar smoothstep por acción porque
@@ -4977,27 +5043,9 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       focus.y+=(targetY-focus.y)*.08;
       ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-focus.x,-focus.y);
     }else {matchRun.cameraFocus.x=W/2;matchRun.cameraFocus.y=H/2;}
-    const surround=ctx.createLinearGradient(0,0,0,H);surround.addColorStop(0,'#0b2017');surround.addColorStop(.5,'#15251d');surround.addColorStop(1,'#07140f');
-    ctx.fillStyle=surround;ctx.fillRect(0,0,W,H);
-    // Graderías abstractas a los lados de la cancha, sin imágenes externas.
-    for(let row=0;row<3;row++){
-      for(let i=0;i<70;i++){
-        ctx.fillStyle=(i+row)%7===0?'#6c8d68':(i+row)%5===0?'#4d7159':'#294d37';
-        ctx.fillRect(2+i*11.5,row*7+3,8,4);ctx.fillRect(2+i*11.5,H-22+row*7,8,4);
-      }
-    }
-    // Fictional perimeter advertising varies by home club, season and match.
-    const homeClub=team(matchRun.sim.home.id),ads=['MÁNAGER PERÚ','LIGA 1 · SIMULACIÓN','RUTA ANDINA','ENERGÍA FC','DEPORTE PERÚ','VAMOS '+homeClub.id,homeClub.city||'FÚTBOL PERUANO'];
-    const colors=['#184c37','#24476a','#6b402c','#514163','#344c2a','#324a4c'];
-    const seed=(E.hash(String(matchRun.fixture.id)+career.world.year+homeClub.id)>>>0);
-    ctx.save();ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    const bw=CW/7;
-    for(const yy of [T-15,T+CH+4])for(let i=0;i<7;i++){
-      const j=(seed+i+(yy>T?3:0))%ads.length;
-      ctx.fillStyle=colors[(seed+i)%colors.length];ctx.fillRect(L+i*bw+1,yy,bw-2,10);
-      ctx.fillStyle='#eaf6e7';ctx.fillText(ads[j],L+(i+.5)*bw,yy+5,bw-5);
-    }
-    ctx.restore();
+    const stadium=stadiumPerimeter(m,W,H,L,T,CW,CH);
+    if(stadium)ctx.drawImage(stadium,0,0);
+    else {ctx.fillStyle='#183328';ctx.fillRect(0,0,W,H);}
     ctx.fillStyle='#061a0f';ctx.fillRect(L-4,T-4,CW+8,CH+8);
     const pitch=ctx.createLinearGradient(0,T,0,T+CH);pitch.addColorStop(0,'#246944');pitch.addColorStop(.5,'#1d5f3d');pitch.addColorStop(1,'#174f34');
     ctx.fillStyle=pitch;ctx.fillRect(L,T,CW,CH);

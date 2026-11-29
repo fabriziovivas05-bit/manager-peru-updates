@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14021,
-  "version": "1.4.3-r15.2",
-  "bytes": 13539258,
-  "sha256": "aca39daf854f13a53be251ae1b0818417d970705c6c3894c8fc47331f444d9d2",
+  "build": 14022,
+  "version": "1.4.3-r16",
+  "bytes": 13542066,
+  "sha256": "4803958f9cd4edabb14ff41537d143f368517320dd0d50045e29d64ce61d317f",
   "minShell": 1,
-  "notes": "Corrección de arrastre Android: bloquea selección de texto de fichas y usa eventos táctiles nativos con toque simple alternativo."
+  "notes": "Gradas y público simplificado, cubierta parcial, banquillos y zonas técnicas con entrenadores. Decoración 2D precalculada por encuentro; mantiene las dimensiones internas de la cancha."
 }
