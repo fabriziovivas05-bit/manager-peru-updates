@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14022,
-  "version": "1.4.3-r16",
-  "bytes": 13542066,
-  "sha256": "4803958f9cd4edabb14ff41537d143f368517320dd0d50045e29d64ce61d317f",
+  "build": 14023,
+  "version": "1.4.3-r16.1",
+  "bytes": 13544700,
+  "sha256": "9d3316f804864237f7faa8a0ecb52862c6426de6bdcea108ec8027dd6ea6286d",
   "minShell": 1,
-  "notes": "Gradas y público simplificado, cubierta parcial, banquillos y zonas técnicas con entrenadores. Decoración 2D precalculada por encuentro; mantiene las dimensiones internas de la cancha."
+  "notes": "Ampliación de cancha integrada en la aplicación, sin depender de la API de pantalla completa del navegador. Conserva el partido y restaura la vista al salir."
 }
