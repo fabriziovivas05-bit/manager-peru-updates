@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14024,
-  "version": "1.4.3-r16.2",
-  "bytes": 13545821,
-  "sha256": "4771bd26d536b461acb9380ccd80b8709c98c0a71252fefe89bf0659d2c9a8a7",
+  "build": 14025,
+  "version": "1.4.3-r16.3",
+  "bytes": 13546313,
+  "sha256": "e962dcf2e0b9f2f4bdb3f28af97eabec951a14e64abc2241321b5d9eceb281b5",
   "minShell": 1,
-  "notes": "Arrastre táctil tras 500 ms de pulsación estable; deslizar antes desplaza la lista o pantalla sin mover jugadores. Conserva toques y bloqueo de selección de texto."
+  "notes": "Arrastre únicamente tras un segundo de pulsación inmóvil. Movimiento temprano cancela el arrastre hasta levantar el dedo; desplazamiento automático solo tras mover la ficha."
 }
