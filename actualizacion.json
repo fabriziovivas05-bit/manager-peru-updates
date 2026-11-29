@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14023,
-  "version": "1.4.3-r16.1",
-  "bytes": 13544700,
-  "sha256": "9d3316f804864237f7faa8a0ecb52862c6426de6bdcea108ec8027dd6ea6286d",
+  "build": 14024,
+  "version": "1.4.3-r16.2",
+  "bytes": 13545821,
+  "sha256": "4771bd26d536b461acb9380ccd80b8709c98c0a71252fefe89bf0659d2c9a8a7",
   "minShell": 1,
-  "notes": "Ampliación de cancha integrada en la aplicación, sin depender de la API de pantalla completa del navegador. Conserva el partido y restaura la vista al salir."
+  "notes": "Arrastre táctil tras 500 ms de pulsación estable; deslizar antes desplaza la lista o pantalla sin mover jugadores. Conserva toques y bloqueo de selección de texto."
 }
