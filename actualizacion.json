@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14018,
-  "version": "1.4.3-r14",
-  "bytes": 13526936,
-  "sha256": "298d01ec45b6801c49e93e6c7917348c8c9b4a344d01552cff969aef97e78c3a",
+  "build": 14019,
+  "version": "1.4.3-r15",
+  "bytes": 13534788,
+  "sha256": "c37986b19c435c13a19a3452c119ddcf14b75f31b9a0c86bba87f0ea10a0f812",
   "minShell": 1,
-  "notes": "Cancha táctica durante los partidos, energía en tiempo real, selección del jugador saliente y comparación de suplentes. Conserva la pausa y el límite de cinco cambios."
+  "notes": "Modo opcional de arrastrar jugadores con el dedo o ratón: intercambiar titulares, incorporar suplentes y preparar sustituciones durante partidos con confirmación."
 }

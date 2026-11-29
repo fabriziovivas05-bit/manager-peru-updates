@@ -1154,7 +1154,7 @@
 <style>.pc-panel{margin:16px 0}.pc-item{border-top:1px solid #385748;padding:14px 0;overflow-wrap:anywhere}.pc-item h3{font-size:17px;margin:8px 0}.pc-quote{border-left:3px solid #8cae77;padding:10px 12px;margin:10px 0;background:rgba(128,172,110,.08)}.pc-quote p{margin:6px 0}.pc-question{padding-top:12px}.pc-answer{display:block;width:100%;text-align:left;white-space:normal;min-height:48px;line-height:1.45;margin:8px 0}.press-home [data-pc-open]{margin-top:8px}</style><style>.personality-panel{margin-top:17px}.personality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}.personality-player{border:1px solid #385748;border-radius:10px;background:#132b20;min-width:0}.personality-player summary{display:flex;justify-content:space-between;align-items:center;gap:9px;cursor:pointer;padding:12px;min-height:52px;list-style:none}.personality-player summary:after{content:'+';color:#a7cdb0}.personality-player[open] summary:after{content:'−'}.personality-player summary small{display:block;color:#a7bcb0;font-size:11px}.personality-label{font-size:11px;text-align:right;color:#a5dfad}.personality-traits{padding:0 12px 12px;display:grid;gap:9px}.personality-line{display:flex;justify-content:space-between;font-size:12px;gap:8px}.personality-track{height:5px;background:#294436;border-radius:8px;overflow:hidden;margin-top:4px}.personality-track span{display:block;height:100%;background:#83c991;border-radius:8px}</style>
 <style>
 .squad-sort{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.squad-sort label{flex:1;min-width:130px;font-size:12px;color:#c3d6c8}.squad-sort select{width:100%;margin-top:4px}.pitch-wrap{position:relative}.pitch-clock-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(4,20,12,.88);color:#fff;border:1px solid #a4ce9b;border-radius:7px;padding:5px 10px;font-weight:800;font-size:clamp(11px,2.8vw,16px);z-index:4;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}.sub-setup select{font-size:13px;max-width:100%}
-</style><meta name="mp-engine-build" content="14018">
+</style><meta name="mp-engine-build" content="14019">
 </head>
 <body>
   <div class="layout">
@@ -3790,6 +3790,100 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     }
     modal.innerHTML=`<div class="modal-backdrop"><section class="dialog" style="max-height:90vh;overflow:auto" role="dialog" aria-modal="true" aria-label="Perfil de jugador"><div class="dialog-top"><div><div class="overline">FICHA DE FUTBOLISTA · SIMULACIÓN</div><h2>${esc(p.name)}</h2></div><button class="xbtn" data-action="close" aria-label="Cerrar">×</button></div><div class="club-profile">${clubId?shield(clubId):''}<div><strong>${esc(club)}</strong><div class="muted smalltext">${esc(nationality(p))} · ${esc(p.age)} años · ${esc(p.pos)}</div></div></div><div class="grid2" style="margin:14px 0"><div class="card"><small>Valor de mercado</small><b style="display:block">${money(p.value)}</b></div><div class="card"><small>Salario vigente</small><b style="display:block">${esc(currentSalary)}</b></div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${tabs.map(([key,label])=>`<button class="seg ${tab===key?'selected':''}" data-profile-player="${esc(p.id)}" data-profile-tab="${key}">${label}</button>`).join('')}</div>${body}<div class="action-row" style="margin-top:12px">${!own&&!academy&&item.available?`<button class="btn small" data-action="buy-player" data-player="${esc(p.id)}">Negociar fichaje</button>`:''}<button class="btn secondary small" data-action="close">Cerrar perfil</button></div></section></div>`;
   }
+  // Pointer events work with touchscreens and mouse; ordinary taps remain available.
+  let mpDragEnabled=false,mpDrag=null,mpDragSuppressUntil=0,mpDragDropPoint=null;
+  const mpDragSelector='[data-tactical-slot],[data-tactical-reserve],[data-mp-sub-kind]';
+  const mpDragCss=document.createElement('style');
+  mpDragCss.textContent='html.mp-drag-on '+mpDragSelector.split(',').join(',html.mp-drag-on ')+'{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} .mp-drag-ghost{position:fixed!important;left:0;top:0;z-index:2147483646;pointer-events:none;background:#284b37;color:#fff;border:2px solid #d0f59a;border-radius:9px;padding:10px 14px;max-width:180px;font:600 13px system-ui;box-shadow:0 4px 16px #0009;transform:translate(-50%,-115%)} .mp-drag-hover{outline:3px solid #d0f59a!important;outline-offset:2px!important} .mp-drag-source{opacity:.45!important}';
+  document.head.appendChild(mpDragCss);
+  function dragToggleMarkup(){return '<button type="button" class="btn secondary small" data-mp-drag-toggle aria-pressed="'+mpDragEnabled+'" style="margin:5px 0 9px;white-space:normal">'+(mpDragEnabled?'↔ Arrastrar: activado':'↔ Activar arrastrar jugadores')+'</button><p class="smalltext muted">'+(mpDragEnabled?'Desliza una ficha hasta otro puesto. Para desplazar la pantalla, usa los espacios libres.':'Activa esta opción para mover jugadores con el dedo, o toca una ficha para elegir.')+'</p>';}
+  function syncDragToggle(){document.documentElement.classList.toggle('mp-drag-on',mpDragEnabled);document.querySelectorAll('[data-mp-drag-toggle]').forEach(b=>{b.setAttribute('aria-pressed',String(mpDragEnabled));b.textContent=mpDragEnabled?'↔ Arrastrar: activado':'↔ Activar arrastrar jugadores';const p=b.nextElementSibling;if(p)p.textContent=mpDragEnabled?'Desliza una ficha hasta otro puesto. Para desplazar la pantalla, usa los espacios libres.':'Activa esta opción para mover jugadores con el dedo, o toca una ficha para elegir.';});}
+  function dragSource(b){
+    if(!career||!b||b.disabled)return null;
+    if(!matchRun){
+      if(b.dataset.tacticalSlot!==undefined)return {kind:'starter',id:career.squad.lineup[Number(b.dataset.tacticalSlot)],slot:Number(b.dataset.tacticalSlot)};
+      if(b.dataset.tacticalReserve!==undefined)return {kind:'reserve',id:b.dataset.tacticalReserve};
+    }else if(matchRun.subsOpen){
+      if(b.dataset.mpSubKind==='in')return {kind:'live-bench',id:b.dataset.mpSubId};
+      if(b.dataset.mpSubKind==='out')return {kind:'live-out',id:b.dataset.mpSubId};
+    }
+    return null;
+  }
+  function dragIntent(source,target){
+    if(!source||!target||target.disabled)return null;
+    const d=target.dataset;
+    if((source.kind==='starter'||source.kind==='reserve')&&d.tacticalSlot!==undefined){
+      const slot=Number(d.tacticalSlot);
+      if(!Number.isInteger(slot)||slot<0||slot>10||source.slot===slot)return null;
+      return {type:'lineup',slot,id:source.id};
+    }
+    if(source.kind==='live-bench'&&d.mpSubKind==='out')return {type:'live',slot:d.mpSubId,id:source.id};
+    if(source.kind==='live-out'&&d.mpSubKind==='in')return {type:'live',slot:source.id,id:d.mpSubId};
+    return null;
+  }
+  function dragTarget(x,y){return document.elementFromPoint(x,y)?.closest(mpDragSelector)||null;}
+  function updateDragTarget(d){
+    const target=dragTarget(d.x,d.y),valid=dragIntent(d.source,target);
+    if(d.hover&&d.hover!==target)d.hover.classList.remove('mp-drag-hover');
+    d.hover=valid?target:null;
+    if(d.hover)d.hover.classList.add('mp-drag-hover');
+    else if(target)target.classList.remove('mp-drag-hover');
+  }
+  function dragAutoScroll(){
+    const d=mpDrag;if(!d||!d.active)return;
+    const node=document.elementFromPoint(d.x,d.y);
+    let moved=false;
+    for(let el=node;el&&el!==document.body;el=el.parentElement){
+      if(el.scrollHeight<=el.clientHeight+2||!/(auto|scroll)/.test(getComputedStyle(el).overflowY))continue;
+      const r=el.getBoundingClientRect(),top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);
+      const dy=d.y<top+42?-Math.min(13,(top+42-d.y)*.35):d.y>bottom-42?Math.min(13,(d.y-bottom+42)*.35):0;
+      if(dy){const before=el.scrollTop;el.scrollTop+=dy;if(before!==el.scrollTop){moved=true;break;}}
+    }
+    if(!moved){const dy=d.y<65?-10:d.y>innerHeight-95?10:0;if(dy)window.scrollBy(0,dy);}
+    updateDragTarget(d);d.raf=requestAnimationFrame(dragAutoScroll);
+  }
+  function finishTacticalDrag(ev,cancel=false){
+    const d=mpDrag;if(!d||ev.pointerId!==d.pointer)return;
+    mpDrag=null;if(d.raf)cancelAnimationFrame(d.raf);
+    d.node.classList.remove('mp-drag-source');d.hover?.classList.remove('mp-drag-hover');d.ghost?.remove();
+    try{if(d.node.hasPointerCapture(d.pointer))d.node.releasePointerCapture(d.pointer);}catch(_){}
+    if(!d.active)return;
+    mpDragSuppressUntil=Date.now()+500;mpDragDropPoint={x:ev.clientX,y:ev.clientY};
+    if(cancel)return;
+    const intent=dragIntent(d.source,dragTarget(ev.clientX,ev.clientY));if(!intent)return;
+    if(intent.type==='lineup'&&!matchRun){applyTacticalChange(intent.slot,intent.id);return;}
+    if(intent.type==='live'&&matchRun?.subsOpen){
+      const out=document.getElementById('sub-out'),inside=document.getElementById('sub-in');
+      const m=matchRun,side=m.sim.teamIds.indexOf(career.clubId);
+      if(m.sim.done||m.sim.subsUsed[side]>=5||!out||!inside||![...out.options].some(o=>o.value===intent.slot)||!m.sim.bench[side].includes(Number(intent.id)))return;
+      const old=out.value;out.value=intent.slot;updateSubChoices();
+      if(![...inside.options].some(o=>o.value===intent.id&&!o.disabled)){out.value=old;updateSubChoices();showToast('Suplente incompatible con esa posición.');return;}
+      inside.value=intent.id;updateSubChoices();
+      document.getElementById('sub-confirm')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+      showToast('Cambio preparado. Confirma la sustitución.');
+    }
+  }
+  document.addEventListener('pointerdown',ev=>{
+    if(!mpDragEnabled||mpDrag||!ev.isPrimary||ev.button!==0)return;
+    const node=ev.target.closest(mpDragSelector),source=dragSource(node);if(!source)return;
+    mpDrag={node,source,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY,active:false};
+    // Capture only after movement, so a stationary tap keeps the normal click behavior.
+  },true);
+  document.addEventListener('pointermove',ev=>{
+    const d=mpDrag;if(!d||ev.pointerId!==d.pointer)return;
+    d.x=ev.clientX;d.y=ev.clientY;
+    if(!d.active&&Math.hypot(d.x-d.sx,d.y-d.sy)<9)return;
+    if(!d.active){d.active=true;d.node.classList.add('mp-drag-source');d.ghost=document.createElement('div');d.ghost.className='mp-drag-ghost';d.ghost.textContent=d.node.querySelector('b')?.textContent||d.node.textContent.trim().slice(0,48);document.body.appendChild(d.ghost);try{d.node.setPointerCapture(d.pointer);}catch(_){}d.raf=requestAnimationFrame(dragAutoScroll);}
+    ev.preventDefault();d.ghost.style.left=d.x+'px';d.ghost.style.top=d.y+'px';updateDragTarget(d);
+  },{capture:true,passive:false});
+  document.addEventListener('pointerup',ev=>finishTacticalDrag(ev),true);
+  document.addEventListener('pointercancel',ev=>finishTacticalDrag(ev,true),true);
+  document.addEventListener('contextmenu',ev=>{if(mpDragEnabled&&ev.target.closest(mpDragSelector))ev.preventDefault();});
+  document.addEventListener('click',ev=>{
+    if(ev.detail!==0&&Date.now()<mpDragSuppressUntil&&mpDragDropPoint&&Math.hypot(ev.clientX-mpDragDropPoint.x,ev.clientY-mpDragDropPoint.y)<60){ev.preventDefault();ev.stopImmediatePropagation();mpDragSuppressUntil=0;return;}
+    if(ev.target.closest('[data-mp-drag-toggle]')){ev.preventDefault();ev.stopImmediatePropagation();mpDragEnabled=!mpDragEnabled;syncDragToggle();}
+  },true);
+
   function tacticalEnergy(p){
     const v=Math.max(0,Math.min(100,Math.round(Number(p?.fitness)||0)));
     return {v,color:v>=80?'#86dba0':v>=60?'#d0e68c':v>=40?'#ebc96d':v>=20?'#f1a16a':'#f58c8c'};
@@ -3805,7 +3899,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       return `<button type="button" data-tactical-slot="${i}" aria-label="${esc(role+' '+p.name+' '+f.v+'%')}" style="position:absolute;left:${left}%;top:${top}%;transform:translate(-50%,-50%);width:${width}%;max-width:104px;min-width:0;box-sizing:border-box;padding:3px 1px;border:1px solid ${!ok?'#f58c8c':fit<=-12?'#f1a16a':'#96bd8b'};border-radius:7px;background:#102e23ef;color:#f3f8ed;line-height:1.13;text-align:center;font:inherit;box-shadow:0 2px 5px #0005"><span style="display:block;font-size:11px;color:#d8edac">${esc(role)} · #${esc(p.shirt)}</span><b style="display:block;font-size:clamp(9px,2.5vw,13px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(surname)}</b><span style="font-size:10px;color:${f.color}">${f.v}% · ${S.effective(p,role)}</span><span style="display:block;height:4px;border-radius:4px;background:#4c6658;overflow:hidden"><span style="display:block;width:${f.v}%;height:100%;background:${f.color}"></span></span>${!ok?'<span style="display:block;color:#ff9999;font-size:9px">No disponible</span>':''}</button>`;
     }).join('');
     const reserves=s.players.filter(p=>!s.lineup.includes(p.id));
-    return `<p class="smalltext muted">Toca cualquier posición para cambiar al jugador. Porcentaje = condición física; segunda cifra = valoración efectiva.</p><div id="mp-tactics-pitch" style="position:relative;max-width:520px;margin:auto;width:100%;aspect-ratio:0.72;background:repeating-linear-gradient(0deg,#205a38 0%,#205a38 10%,#286842 10%,#286842 20%);border:1px solid #91b39a;border-radius:9px;overflow:hidden"><svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><g fill="none" stroke="#d9ead3" stroke-width=".42" opacity=".7"><rect x="3" y="3" width="94" height="134"/><path d="M3 70H97"/><circle cx="50" cy="70" r="12"/><rect x="27" y="3" width="46" height="21"/><rect x="38" y="3" width="24" height="8"/><rect x="27" y="116" width="46" height="21"/><rect x="38" y="129" width="24" height="8"/><rect x="42" y="0" width="16" height="3"/><rect x="42" y="137" width="16" height="3"/></g></svg>${players}</div><div style="margin-top:14px"><h4>Banco y reservas · ${reserves.length}</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px">${reserves.map(p=>{const f=tacticalEnergy(p);return `<button type="button" data-tactical-reserve="${esc(p.id)}" style="border:1px solid #355347;border-radius:8px;background:#132d25;color:inherit;text-align:left;padding:8px;font:inherit;min-width:0"><b style="font-size:12px">#${p.shirt} ${esc(p.name)}</b><div class="smalltext">${esc(p.pos)} · Media ${p.overall} · <span style="color:${f.color}">${f.v}%</span></div>${!W.available(p,career.round)?'<small style="color:#f58c8c">No disponible</small>':''}</button>`;}).join('')}</div></div>`;
+    return `<p class="smalltext muted">Toca cualquier posición para cambiar al jugador. Porcentaje = condición física; segunda cifra = valoración efectiva.</p>${dragToggleMarkup()}<div id="mp-tactics-pitch" style="position:relative;max-width:520px;margin:auto;width:100%;aspect-ratio:0.72;background:repeating-linear-gradient(0deg,#205a38 0%,#205a38 10%,#286842 10%,#286842 20%);border:1px solid #91b39a;border-radius:9px;overflow:hidden"><svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><g fill="none" stroke="#d9ead3" stroke-width=".42" opacity=".7"><rect x="3" y="3" width="94" height="134"/><path d="M3 70H97"/><circle cx="50" cy="70" r="12"/><rect x="27" y="3" width="46" height="21"/><rect x="38" y="3" width="24" height="8"/><rect x="27" y="116" width="46" height="21"/><rect x="38" y="129" width="24" height="8"/><rect x="42" y="0" width="16" height="3"/><rect x="42" y="137" width="16" height="3"/></g></svg>${players}</div><div style="margin-top:14px"><h4>Banco y reservas · ${reserves.length}</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px">${reserves.map(p=>{const f=tacticalEnergy(p);return `<button type="button" data-tactical-reserve="${esc(p.id)}" style="border:1px solid #355347;border-radius:8px;background:#132d25;color:inherit;text-align:left;padding:8px;font:inherit;min-width:0"><b style="font-size:12px">#${p.shirt} ${esc(p.name)}</b><div class="smalltext">${esc(p.pos)} · Media ${p.overall} · <span style="color:${f.color}">${f.v}%</span></div>${!W.available(p,career.round)?'<small style="color:#f58c8c">No disponible</small>':''}</button>`;}).join('')}</div></div>`;
   }
   function openTacticalSlot(slot){
     if(!career||matchRun||!Number.isInteger(slot)||slot<0||slot>10)return;
@@ -4619,7 +4713,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
       const surname=String(p.name||'Jugador').trim().split(/\s+/).slice(-1)[0];
       return `<button type="button" data-mp-sub-kind="out" data-mp-sub-id="${p.index}" aria-pressed="${active}" aria-label="${esc(role+' '+p.name+' '+f.v+'% '+f.label+(locked?' · Cambio no disponible':''))}" ${locked?'disabled':''} style="position:absolute;left:${left}%;top:${top}%;transform:translate(-50%,-50%);width:${width}%;max-width:104px;min-width:0;box-sizing:border-box;padding:4px 1px;border:1px solid ${active?'#d0f59a':f.color};outline:${active?'2px solid #d0f59a':'none'};outline-offset:1px;border-radius:7px;background:${active?'#365b39':'#102e23ef'};color:#f3f8ed;line-height:1.12;text-align:center;font:inherit;opacity:${locked?.72:1};box-shadow:0 2px 5px #0006"><span style="display:block;font-size:10px;color:#e2edc7">${esc(role)} · #${p.shirt}</span><b style="display:block;font-size:clamp(9px,2.5vw,13px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(surname)}</b><strong style="font-size:11px;color:${f.color}">${f.v}%</strong><span role="meter" aria-label="Condición física" aria-valuenow="${f.v}" aria-valuemin="0" aria-valuemax="100" style="display:block;height:4px;border-radius:4px;background:#4c6658;overflow:hidden"><span style="display:block;width:${f.v}%;height:100%;background:${f.color}"></span></span>${used.has(p.index)?'<span style="font-size:9px">Ya cambiado</span>':''}</button>`;
     }).join('');
-    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><h4 style="margin:0">Once en cancha · ${esc(formation?.name||m.sim.formations[side]||'')}</h4><span class="chip">${Math.floor(m.sim.minute)}' · ${m.sim.subsUsed[side]}/5 cambios</span></div><p class="smalltext muted" style="margin:6px 0">Toca al futbolista que saldrá. La energía corresponde al minuto actual, no a la condición previa al partido.</p><div style="position:relative;max-width:520px;margin:auto;width:100%;aspect-ratio:0.72;background:repeating-linear-gradient(0deg,#205a38 0%,#205a38 10%,#286842 10%,#286842 20%);border:1px solid #91b39a;border-radius:9px;overflow:hidden"><svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><g fill="none" stroke="#d9ead3" stroke-width=".42" opacity=".7"><rect x="3" y="3" width="94" height="134"/><path d="M3 70H97"/><circle cx="50" cy="70" r="12"/><rect x="27" y="3" width="46" height="21"/><rect x="38" y="3" width="24" height="8"/><rect x="27" y="116" width="46" height="21"/><rect x="38" y="129" width="24" height="8"/><rect x="42" y="0" width="16" height="3"/><rect x="42" y="137" width="16" height="3"/></g></svg>${cards}</div><div style="display:flex;flex-wrap:wrap;gap:7px;font-size:10px;margin:8px 0">${[90,70,50,30,10].map(v=>{const f=subFitness(v);return '<span style="color:'+f.color+'">● '+f.label+'</span>';}).join('')}</div>`;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><h4 style="margin:0">Once en cancha · ${esc(formation?.name||m.sim.formations[side]||'')}</h4><span class="chip">${Math.floor(m.sim.minute)}' · ${m.sim.subsUsed[side]}/5 cambios</span></div><p class="smalltext muted" style="margin:6px 0">Toca al futbolista que saldrá. La energía corresponde al minuto actual, no a la condición previa al partido.</p>${dragToggleMarkup()}<div style="position:relative;max-width:520px;margin:auto;width:100%;aspect-ratio:0.72;background:repeating-linear-gradient(0deg,#205a38 0%,#205a38 10%,#286842 10%,#286842 20%);border:1px solid #91b39a;border-radius:9px;overflow:hidden"><svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><g fill="none" stroke="#d9ead3" stroke-width=".42" opacity=".7"><rect x="3" y="3" width="94" height="134"/><path d="M3 70H97"/><circle cx="50" cy="70" r="12"/><rect x="27" y="3" width="46" height="21"/><rect x="38" y="3" width="24" height="8"/><rect x="27" y="116" width="46" height="21"/><rect x="38" y="129" width="24" height="8"/><rect x="42" y="0" width="16" height="3"/><rect x="42" y="137" width="16" height="3"/></g></svg>${cards}</div><div style="display:flex;flex-wrap:wrap;gap:7px;font-size:10px;margin:8px 0">${[90,70,50,30,10].map(v=>{const f=subFitness(v);return '<span style="color:'+f.color+'">● '+f.label+'</span>';}).join('')}</div>`;
   }
   function renderSubFitness(){
     const m=matchRun,root=document.getElementById('mp-sub-fitness'),out=document.getElementById('sub-out'),inside=document.getElementById('sub-in');
@@ -4629,7 +4723,7 @@ root.ManagerMorale={init,club,choose,onField,snapshot,modifier,config,afterResul
     const selected=mine.find(p=>p.index===Number(out.value)),incoming=m.sim.squadByShirt[side].get(Number(inside.value));
     const row=(id,name,role,energy,active,disabled,extra,kind)=>{
       const f=subFitness(energy);
-      return `<button type="button" data-mp-sub-kind="${kind}" data-mp-sub-id="${id}" aria-pressed="${active}" ${disabled?'disabled':''} style="display:block;width:100%;text-align:left;white-space:normal;padding:9px 10px;margin:0 0 5px;background:${active?'#294d3b':'#132d25'};color:#edf8ef;border:1px solid ${active?'#c8ed92':'#355347'};border-radius:9px;opacity:${disabled?.55:1}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:13px">${esc(name)}</b><strong style="color:${f.color};white-space:nowrap">${f.v}%</strong></div><div style="font-size:11px;margin:4px 0;color:#a7c4b4">${esc(role)} · ${esc(extra||f.label)}</div><div role="meter" aria-label="Condición física" aria-valuenow="${f.v}" aria-valuemin="0" aria-valuemax="100" style="height:6px;background:#30483e;border-radius:5px;overflow:hidden"><span style="display:block;background:${f.color};width:${f.v}%;height:100%"></span></div><div style="font-size:11px;margin-top:3px;color:${f.color}">${f.label}</div></button>`;
+      return `<button type="button" data-mp-sub-kind="${kind}" data-mp-sub-id="${id}" aria-pressed="${active}" aria-disabled="${disabled}" ${disabled&&kind!=='in'?'disabled':''} style="display:block;width:100%;text-align:left;white-space:normal;padding:9px 10px;margin:0 0 5px;background:${active?'#294d3b':'#132d25'};color:#edf8ef;border:1px solid ${active?'#c8ed92':'#355347'};border-radius:9px;opacity:${disabled?.55:1}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:13px">${esc(name)}</b><strong style="color:${f.color};white-space:nowrap">${f.v}%</strong></div><div style="font-size:11px;margin:4px 0;color:#a7c4b4">${esc(role)} · ${esc(extra||f.label)}</div><div role="meter" aria-label="Condición física" aria-valuenow="${f.v}" aria-valuemin="0" aria-valuemax="100" style="height:6px;background:#30483e;border-radius:5px;overflow:hidden"><span style="display:block;background:${f.color};width:${f.v}%;height:100%"></span></div><div style="font-size:11px;margin-top:3px;color:${f.color}">${f.label}</div></button>`;
     };
     const tired=mine.filter(p=>p.energy<40&&!m.sim.subbedSlots[side].has(p.index)).length;
     const fitRole=roles[Number(out.value)-1];
