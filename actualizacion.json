@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14020,
-  "version": "1.4.3-r15.1",
-  "bytes": 13536518,
-  "sha256": "f14297e0a1072de7b0dec6bb7b8ddbad551a9b9f05068062a53275b14c361b78",
+  "build": 14021,
+  "version": "1.4.3-r15.2",
+  "bytes": 13539258,
+  "sha256": "aca39daf854f13a53be251ae1b0818417d970705c6c3894c8fc47331f444d9d2",
   "minShell": 1,
-  "notes": "Arrastre activo por defecto: pulsación de 220 ms, ficha flotante, vibración si está disponible y zona de destino más tolerante. Conserva toques simples y confirmación en partido."
+  "notes": "Corrección de arrastre Android: bloquea selección de texto de fichas y usa eventos táctiles nativos con toque simple alternativo."
 }
