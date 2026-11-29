@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14017,
-  "version": "1.4.3-r13.1",
-  "bytes": 13522940,
-  "sha256": "dc7a7858dacb5d71d5286343788220aeeed484d62bb25e3cb000b34319077c0e",
+  "build": 14018,
+  "version": "1.4.3-r14",
+  "bytes": 13526936,
+  "sha256": "298d01ec45b6801c49e93e6c7917348c8c9b4a344d01552cff969aef97e78c3a",
   "minShell": 1,
-  "notes": "Cancha táctica interactiva optimizada para pantallas pequeñas, fichas adaptables a las formaciones, orden local-visitante y vallas publicitarias simuladas."
+  "notes": "Cancha táctica durante los partidos, energía en tiempo real, selección del jugador saliente y comparación de suplentes. Conserva la pausa y el límite de cinco cambios."
 }
