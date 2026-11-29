@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14026,
-  "version": "1.4.3-r16.4",
-  "bytes": 13546318,
-  "sha256": "38d6589b54cadd4e350f0eda9b6a6807c9dadc652e661744ce3d70cc3cf248b9",
+  "build": 14027,
+  "version": "1.4.3-r16.5",
+  "bytes": 13546801,
+  "sha256": "0ebf6e4bae797197ebb5001f6d37f151f4a04e0dc670bf2af0f26fe6bad5d737",
   "minShell": 1,
-  "notes": "Arrastre tras 700 ms de pulsación inmóvil. Se conserva la cancelación por movimiento temprano y el bloqueo de cambios accidentales."
+  "notes": "Intercambio de titulares y suplentes en ambos sentidos antes del partido. Se mantienen los 700 ms y la validación de disponibilidad y puestos."
 }
