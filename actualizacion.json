@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14019,
-  "version": "1.4.3-r15",
-  "bytes": 13534788,
-  "sha256": "c37986b19c435c13a19a3452c119ddcf14b75f31b9a0c86bba87f0ea10a0f812",
+  "build": 14020,
+  "version": "1.4.3-r15.1",
+  "bytes": 13536518,
+  "sha256": "f14297e0a1072de7b0dec6bb7b8ddbad551a9b9f05068062a53275b14c361b78",
   "minShell": 1,
-  "notes": "Modo opcional de arrastrar jugadores con el dedo o ratón: intercambiar titulares, incorporar suplentes y preparar sustituciones durante partidos con confirmación."
+  "notes": "Arrastre activo por defecto: pulsación de 220 ms, ficha flotante, vibración si está disponible y zona de destino más tolerante. Conserva toques simples y confirmación en partido."
 }
