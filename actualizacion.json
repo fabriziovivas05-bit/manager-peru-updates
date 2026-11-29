@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14015,
-  "version": "1.4.3-r12",
-  "bytes": 13514657,
-  "sha256": "e1e68bbdab8beb8487eaca3e149d98bc0ad86ccffb6f5d4a65b99c58d5219ff7",
+  "build": 14016,
+  "version": "1.4.3-r13",
+  "bytes": 13522698,
+  "sha256": "178c27a86186ffbeb53e6f04769da40643706880b6f77d8fc555264bbe1489db",
   "minShell": 1,
-  "notes": "Calendario simulado con día de semana, día, mes y año; fechas en menús, partidos y prensa. Compatible con carreras existentes."
+  "notes": "Cancha táctica interactiva para elegir titulares, intercambiar puestos y consultar energía. Orden local-visitante corregido y vallas publicitarias simuladas por estadio."
 }
