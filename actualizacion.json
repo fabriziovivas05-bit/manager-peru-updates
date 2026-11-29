@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "build": 14027,
-  "version": "1.4.3-r16.5",
-  "bytes": 13546801,
-  "sha256": "0ebf6e4bae797197ebb5001f6d37f151f4a04e0dc670bf2af0f26fe6bad5d737",
+  "build": 14028,
+  "version": "1.4.3-r16.6",
+  "bytes": 13547537,
+  "sha256": "f07b96a611a321ea19b2c5f8b5bf3f0ac3cee046c33d7061b4582fc7336dc90b",
   "minShell": 1,
-  "notes": "Intercambio de titulares y suplentes en ambos sentidos antes del partido. Se mantienen los 700 ms y la validación de disponibilidad y puestos."
+  "notes": "Botón Siguiente: un toque recorre las canciones importadas, incluso durante un fundido o pausa. Transición manual breve, sin alterar fundidos automáticos ni archivos personales."
 }

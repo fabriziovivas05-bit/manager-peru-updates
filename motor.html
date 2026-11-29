@@ -1154,7 +1154,7 @@
 <style>.pc-panel{margin:16px 0}.pc-item{border-top:1px solid #385748;padding:14px 0;overflow-wrap:anywhere}.pc-item h3{font-size:17px;margin:8px 0}.pc-quote{border-left:3px solid #8cae77;padding:10px 12px;margin:10px 0;background:rgba(128,172,110,.08)}.pc-quote p{margin:6px 0}.pc-question{padding-top:12px}.pc-answer{display:block;width:100%;text-align:left;white-space:normal;min-height:48px;line-height:1.45;margin:8px 0}.press-home [data-pc-open]{margin-top:8px}</style><style>.personality-panel{margin-top:17px}.personality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}.personality-player{border:1px solid #385748;border-radius:10px;background:#132b20;min-width:0}.personality-player summary{display:flex;justify-content:space-between;align-items:center;gap:9px;cursor:pointer;padding:12px;min-height:52px;list-style:none}.personality-player summary:after{content:'+';color:#a7cdb0}.personality-player[open] summary:after{content:'−'}.personality-player summary small{display:block;color:#a7bcb0;font-size:11px}.personality-label{font-size:11px;text-align:right;color:#a5dfad}.personality-traits{padding:0 12px 12px;display:grid;gap:9px}.personality-line{display:flex;justify-content:space-between;font-size:12px;gap:8px}.personality-track{height:5px;background:#294436;border-radius:8px;overflow:hidden;margin-top:4px}.personality-track span{display:block;height:100%;background:#83c991;border-radius:8px}</style>
 <style>
 .squad-sort{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.squad-sort label{flex:1;min-width:130px;font-size:12px;color:#c3d6c8}.squad-sort select{width:100%;margin-top:4px}.pitch-wrap{position:relative}.pitch-clock-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(4,20,12,.88);color:#fff;border:1px solid #a4ce9b;border-radius:7px;padding:5px 10px;font-weight:800;font-size:clamp(11px,2.8vw,16px);z-index:4;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}.sub-setup select{font-size:13px;max-width:100%}
-</style><meta name="mp-engine-build" content="14027">
+</style><meta name="mp-engine-build" content="14028">
 </head>
 <body>
   <div class="layout">
@@ -5508,12 +5508,12 @@ function render(){
 function fadeTo(target,ms,token){return new Promise(resolve=>{let start=performance.now(),from=gainLevel;function step(){if(token!==seq){resolve(false);return;}let p=Math.min(1,(performance.now()-start)/ms);setLevel(from+(target-from)*p);if(p<1)requestAnimationFrame(step);else resolve(true)}step()})}
 function stop(){seq++;changing=false;audio.pause();setLevel(0);render()}
 async function quietPause(ms=1400){if(audio.paused){stop();return;}const token=++seq;changing=true;if(await fadeTo(0,ms,token)&&token===seq){audio.pause();changing=false;render();}}
-async function start(t,ctx,force=false,resume=null){
+async function start(t,ctx,force=false,resume=null,manualSkip=false){
  if(!t||inMatch()||document.hidden||!cfg.enabled||(!unlocked&&!force))return;
  const file=files.get(t.id);if(!file)return;
  const token=++seq;changing=true;lastError='';
  try{
-  if(!audio.paused&&!(await fadeTo(0,4200,token)))return;
+  if(!manualSkip&&!audio.paused&&!(await fadeTo(0,4200,token)))return;
   if(token!==seq)return;
   audio.pause();if(url)URL.revokeObjectURL(url);
   url=URL.createObjectURL(file);audio.src=url;setLevel(0);current=t;lastContext=ctx;first=false;startedAt=Date.now();render();
@@ -5529,14 +5529,29 @@ async function start(t,ctx,force=false,resume=null){
   const begin=resume?Math.max(0,Math.min(resume.time,d-0.1)):cfg.full?0:Math.min(segment[0],Math.max(0,d-15));
   clipEnd=resume?Math.min(d,Math.max(begin+0.1,resume.end)):cfg.full?d:Math.min(d,begin+segment[1]);
   audio.currentTime=begin;
-  if(!(await playback))await audio.play();
-  if(token!==seq||inMatch()||document.hidden){audio.pause();return}
-  await fadeTo(cfg.volume,3000,token);render();
+  const didPlay=await playback;
+  if(token!==seq)return;
+  if(!didPlay)await audio.play();
+  if(token!==seq)return;
+  if(inMatch()||document.hidden||!cfg.enabled){audio.pause();return;}
+  await fadeTo(cfg.volume,manualSkip?250:3000,token);if(token===seq)render();
  }catch(e){if(token===seq){audio.pause();lastError='Pulsa Reproducir para activar el audio o revisa el archivo.';render()}}
  finally{if(token===seq)changing=false;}
 }
 function next(ctx=context()){if(changing||manualPause||!cfg.enabled||!unlocked||inMatch()||document.hidden)return;clearPosition();start(choose(ctx),ctx)}
-async function resumeMusic(){if(changing||manualPause||!cfg.enabled||!unlocked||inMatch()||document.hidden)return;const point=resumePoint;if(current&&audio.src&&audio.currentTime<clipEnd-0.1){const t=++seq;changing=true;try{if(audioContext)await audioContext.resume();setLevel(0);await audio.play();await fadeTo(cfg.volume,1600,t);if(t===seq){backgroundPaused=false;lastError='';clearPosition();}}catch(e){lastError='Pulsa Reproducir para continuar la misma canción.';}finally{if(t===seq)changing=false;render();}return;}if(point&&files.has(point.id)){const t=tracks.find(x=>x.id===point.id);if(t){await start(t,point.ctx||context(),true,point);if(!audio.paused){backgroundPaused=false;clearPosition();}return;}}backgroundPaused=false;next();}
+// A deliberate tap advances through all imported tracks, even during an automatic fade.
+// start() invalidates prior transitions via seq and begins playback from this user gesture.
+function nextManual(){
+ if(inMatch()||document.hidden||!cfg.enabled||!files.size)return;
+ activateAudio();unlocked=true;manualPause=false;lastError='';backgroundPaused=false;
+ const available=tracks.filter(t=>files.has(t.id));
+ const previous=current?.id||resumePoint?.id;
+ const i=available.findIndex(t=>t.id===previous);
+ const target=available[(i+1)%available.length];
+ clearPosition();
+ return start(target,context(),true,null,true);
+}
+async function resumeMusic(){if(changing||manualPause||!cfg.enabled||!unlocked||inMatch()||document.hidden)return;const point=resumePoint;if(current&&audio.src&&audio.currentTime<clipEnd-0.1){const t=++seq;changing=true;try{if(audioContext)await audioContext.resume();if(t!==seq)return;setLevel(0);await audio.play();if(t!==seq)return;await fadeTo(cfg.volume,1600,t);if(t===seq){backgroundPaused=false;lastError='';clearPosition();}}catch(e){if(t===seq)lastError='Pulsa Reproducir para continuar la misma canción.';}finally{if(t===seq){changing=false;render();}}return;}if(point&&files.has(point.id)){const t=tracks.find(x=>x.id===point.id);if(t){await start(t,point.ctx||context(),true,point);if(!audio.paused){backgroundPaused=false;clearPosition();}return;}}backgroundPaused=false;next();}
 audio.addEventListener('ended',()=>next());
 audio.addEventListener('timeupdate',()=>{if(!changing&&!audio.paused&&clipEnd>0&&audio.currentTime>=clipEnd-4.8)next()});
 audio.addEventListener('pause',render);
@@ -5594,7 +5609,7 @@ function buildUI(){
  now=node('div');status=node('div','','mps-info');box.append(now,status);
  const buttons=node('div','','mps-row');
  play=control('▶ Reproducir',()=>{unlocked=true;lastError='';if(!audio.paused){manualPause=true;quietPause();return}manualPause=false;if(!cfg.enabled){cfg.enabled=true;enabled.checked=true;saveCfg()}if(current||resumePoint)resumeMusic();else start(choose(context()),context(),true)});
- buttons.append(play,control('Siguiente',()=>{unlocked=true;manualPause=false;lastError='';backgroundPaused=false;next()}));box.append(buttons);
+ buttons.append(play,control('Siguiente',nextManual));box.append(buttons);
  const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=cfg.enabled;enabled.onchange=()=>{cfg.enabled=enabled.checked;saveCfg();if(!cfg.enabled)quietPause();else{unlocked=true;manualPause=false;lastError='';next()}};
  const full=document.createElement('input');full.type='checkbox';full.checked=cfg.full;full.onchange=()=>{cfg.full=full.checked;saveCfg()};
  const label=(input,text)=>{const l=node('label');l.append(input,document.createTextNode(' '+text));return l};
